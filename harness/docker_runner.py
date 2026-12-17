@@ -264,7 +264,8 @@ def run_docker_task(
             )
             result = agent.run(task.instruction, workdir=task.workdir, task_name=task.name)
 
-        passed, verifier_message = _verify(container, task)
+        passed, verifier_message = _verify(container, task, run_dir)
+        _save_verifier_report(container, run_dir)
         result.reward = 1 if passed else 0
         result.passed = passed
         result.status = "passed" if passed else ("error" if (result.error and not passed) else "failed")
@@ -321,7 +322,7 @@ def run_docker_task(
     return summary
 
 
-def _verify(container: str, task: DockerTask) -> tuple[bool, str]:
+def _verify(container: str, task: DockerTask, run_dir: Path | None = None) -> tuple[bool, str]:
     """Run the task's verifier inside the container and read the reward."""
     test_sh = "/tests/test.sh"
     # If we preinstalled uv via pip, make the verifier's `curl astral.sh/.../install.sh | sh`
@@ -335,6 +336,15 @@ def _verify(container: str, task: DockerTask) -> tuple[bool, str]:
         check=False,
         timeout=task.verifier_timeout,
     )
+    # Preserve the *full* verifier output for failure analysis (the truncated
+    # tail in verifier_message only shows the uv install lines, not the actual
+    # pytest assertion failures).
+    if run_dir is not None:
+        full = (r.stdout or "") + "\n===STDERR===\n" + (r.stderr or "")
+        try:
+            (run_dir / "verifier_output.log").write_text(full, encoding="utf-8")
+        except OSError:
+            pass
     # Read the reward file (verifier writes 1 or 0).
     rr = _docker("exec", container, "cat", "/logs/verifier/reward.txt", check=False, timeout=30)
     reward = rr.stdout.strip() if rr.returncode == 0 else ""
@@ -344,3 +354,18 @@ def _verify(container: str, task: DockerTask) -> tuple[bool, str]:
         tail = (r.stdout + r.stderr).strip().splitlines()[-3:]
         return False, "verifier failed (reward=0): " + " | ".join(tail)[:300]
     return False, f"verifier produced no reward (exit={r.returncode}): {(r.stdout + r.stderr).strip()[:300]}"
+
+
+def _save_verifier_report(container: str, run_dir: Path) -> None:
+    """Copy the verifier's structured pytest report (ctrf.json) out of the container.
+
+    The report lists every test with its pass/fail status and the assertion
+    message, which is exactly what we need to diagnose a reward=0 that the agent
+    otherwise reports only as "verifier failed".
+    """
+    rr = _docker("exec", container, "cat", "/logs/verifier/ctrf.json", check=False, timeout=30)
+    if rr.returncode == 0 and rr.stdout.strip():
+        try:
+            (run_dir / "verifier_ctrf.json").write_text(rr.stdout, encoding="utf-8")
+        except OSError:
+            pass
