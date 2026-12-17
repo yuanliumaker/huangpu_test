@@ -136,6 +136,52 @@ def _pull_or_build(task: DockerTask, build: bool) -> tuple[str, list[str]]:
     return tag, cleanup
 
 
+def _configure_mirrors(container: str) -> None:
+    """Point apt + pip at fast domestic mirrors inside the task container.
+
+    The host can reach github.com / archive.ubuntu.com / astral.sh but only at
+    ~37-44 KB/s, while mirrors.tuna.tsinghua.edu.cn serves 2.5+ MB/s.  Several
+    verifiers (cobol-modernization, compile-compcert, adaptive-rejection-sampler,
+    constraints-scheduling) apt-get/pip/uv install toolchains on first run and
+    time out at the slow speed.  This is best-effort and must never change the
+    task's *initial state* semantics — it only redirects package download URLs.
+    """
+    apt_script = (
+        "for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list "
+        "/etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.deb822; do "
+        "  [ -f \"$f\" ] || continue; "
+        "  sed -i 's|archive.ubuntu.com|mirrors.tuna.tsinghua.edu.cn|g; "
+        "s|security.ubuntu.com|mirrors.tuna.tsinghua.edu.cn|g; "
+        "s|ports.ubuntu.com|mirrors.tuna.tsinghua.edu.cn|g; "
+        "s|deb.debian.org|mirrors.tuna.tsinghua.edu.cn|g; "
+        "s|http://|https://|g' \"$f\" 2>/dev/null || true; "
+        "done"
+    )
+    _docker("exec", "-u", "0", container, "bash", "-lc", apt_script, check=False, timeout=60)
+    # pip -> Tsinghua PyPI, and pre-install uv so the verifiers that shell out to
+    # `curl astral.sh/uv/install.sh | sh` (which then downloads the uv binary
+    # from github at ~28 KB/s) do not blow their 900-1200s timeout.  If pip is
+    # absent (e.g. plain ubuntu images) this is a no-op and the verifier falls
+    # back to the slow github download; that is still better than failing fast.
+    pip_script = (
+        "mkdir -p /root/.config/pip /root/.pip /root/.local/bin; "
+        "printf '[global]\\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple\\n' "
+        "> /root/.config/pip/pip.conf; "
+        "cp /root/.config/pip/pip.conf /root/.pip/pip.conf 2>/dev/null || true; "
+        "if (python3 -m pip --version >/dev/null 2>&1); then "
+        "  python3 -m pip install -q uv 2>/dev/null && touch /tmp/uv_preinstalled; "
+        "elif (pip --version >/dev/null 2>&1); then "
+        "  pip install -q uv 2>/dev/null && touch /tmp/uv_preinstalled; "
+        "elif (pip3 --version >/dev/null 2>&1); then "
+        "  pip3 install -q uv 2>/dev/null && touch /tmp/uv_preinstalled; "
+        "fi; "
+        # The verifier does `source $HOME/.local/bin/env` after install.sh; make
+        # that succeed even though we preinstalled uv via pip.
+        "printf 'export PATH=\"$HOME/.local/bin:$PATH\"\\n' > /root/.local/bin/env 2>/dev/null || true"
+    )
+    _docker("exec", "-u", "0", container, "bash", "-lc", pip_script, check=False, timeout=120)
+
+
 def run_docker_task(
     task: DockerTask,
     mode: str = "llm",
@@ -165,10 +211,17 @@ def run_docker_task(
 
         # Start the container, keep it alive; copy verifier + solution in.
         # Use --network host: the Docker bridge NAT throttles outbound traffic
-        # on this host (measured ~38 KB/s vs ~300 KB/s on the host network),
-        # which stalls apt-get / git clone / uv inside the task containers and
-        # causes verifier timeouts on tasks that download toolchains.
-        _docker("run", "-d", "--network", "host", "--name", container, image, "tail", "-f", "/dev/null")
+        # on this host (measured ~38 KB/s vs ~300 KB/s on the host network).
+        # Also inject fast mirrors: the host's route to github/archive.ubuntu.com
+        # is ~37-44 KB/s while Tsinghua/Aliyun mirrors serve 2.5+ MB/s; without
+        # this, apt-get / pip / uv downloads stall and blow the verifier timeout.
+        _docker(
+            "run", "-d", "--network", "host",
+            "-e", "PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple",
+            "-e", "UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple",
+            "--name", container, image, "tail", "-f", "/dev/null",
+        )
+        _configure_mirrors(container)
         _docker("exec", "-u", "0", container, "mkdir", "-p", "/logs/verifier", check=False)
         tests_src = str(task.task_dir / "tests").replace("\\", "/") + "/."
         _docker("cp", tests_src, f"{container}:/tests/")
@@ -253,8 +306,14 @@ def run_docker_task(
 def _verify(container: str, task: DockerTask) -> tuple[bool, str]:
     """Run the task's verifier inside the container and read the reward."""
     test_sh = "/tests/test.sh"
+    # If we preinstalled uv via pip, make the verifier's `curl astral.sh/.../install.sh | sh`
+    # fail fast (it would otherwise re-download the uv binary from github at ~28 KB/s)
+    # and fall through to the pip-installed uvx on PATH.
+    extra: list[str] = []
+    if _docker("exec", container, "test", "-f", "/tmp/uv_preinstalled", check=False, timeout=30).returncode == 0:
+        extra = ["-e", "UV_DOWNLOAD_URL=http://127.0.0.1:1"]
     r = _docker(
-        "exec", "-w", task.workdir, container, "bash", test_sh,
+        "exec", "-w", task.workdir, *extra, container, "bash", test_sh,
         check=False,
         timeout=task.verifier_timeout,
     )
