@@ -9,6 +9,7 @@ specific vendor SDK and works against any Anthropic-compatible endpoint.
 from __future__ import annotations
 
 import os
+import time
 from dataclasses import dataclass
 
 import httpx
@@ -49,7 +50,8 @@ class LLMClient:
         model: str | None = None,
         max_tokens: int | None = None,
         temperature: float = 0.0,
-        timeout: float = 180.0,
+        timeout: float = 300.0,
+        max_retries: int = 2,
         api_path: str = "/v1/messages",
     ):
         self.base_url = (base_url or os.environ.get("ANTHROPIC_BASE_URL", "")).rstrip("/")
@@ -66,6 +68,7 @@ class LLMClient:
         )
         self.temperature = temperature
         self.timeout = timeout
+        self.max_retries = max_retries
         self.api_path = api_path
         if not self.base_url:
             raise ValueError("LLM base URL is not configured (set ANTHROPIC_BASE_URL)")
@@ -76,6 +79,33 @@ class LLMClient:
         messages: list[dict],
         temperature: float | None = None,
         max_tokens: int | None = None,
+    ) -> LLMResponse:
+        """Call the model, retrying transient network/timeout errors.
+
+        Reasoning models can take a long time on a large prompt; a single
+        ``ReadTimeout`` should not abort the whole task, so we retry with a
+        short backoff before giving up.
+        """
+        last_exc: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            if attempt:
+                time.sleep(2.0 * attempt)  # 2s, 4s, ... backoff
+            try:
+                return self._complete_once(system, messages, temperature, max_tokens)
+            except (httpx.TimeoutException, httpx.ConnectError, httpx.ReadError) as e:
+                # Transient transport error — worth retrying.
+                last_exc = e
+            except RuntimeError:
+                # HTTP 4xx/5xx — retrying with the same body won't help.
+                raise
+        raise last_exc  # type: ignore[misc]
+
+    def _complete_once(
+        self,
+        system: str,
+        messages: list[dict],
+        temperature: float | None,
+        max_tokens: int | None,
     ) -> LLMResponse:
         url = self.base_url + self.api_path
         body: dict = {

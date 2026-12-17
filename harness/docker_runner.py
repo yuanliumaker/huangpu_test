@@ -119,7 +119,7 @@ def run_docker_task(
     task: DockerTask,
     mode: str = "llm",
     model: str | None = None,
-    max_steps: int = 30,
+    max_steps: int = 40,
     command_timeout: float = 120.0,
     build: bool = False,
     cleanup_image: bool = True,
