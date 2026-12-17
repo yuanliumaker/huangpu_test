@@ -22,6 +22,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -44,6 +46,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--keep-images", action="store_true", help="(docker) keep pulled images after each run")
     p.add_argument("--skip-gpu", action="store_true", help="(docker) skip GPU / deep-learning tasks")
     p.add_argument("--resume", action="store_true", help="(docker) skip tasks that already have a result.json in runs-dir")
+    p.add_argument("--workers", type=int, default=1, help="(docker) 并行运行的任务数（1=串行）")
     p.add_argument("--command-timeout", type=float, default=120.0)
     p.add_argument("--runs-dir", default=None)
     p.add_argument("--list-tasks", action="store_true", help="list available tasks and exit")
@@ -127,11 +130,12 @@ def _run_docker(args, runs_dir) -> int:
         print(f"available ({len(all_names)}): " + ", ".join(all_names[:20]) + " ...")
         return 2
 
-    for i, name in enumerate(selected, 1):
-        print(f"\n=== [{i}/{len(selected)}] [{name}] (docker, mode={args.mode}) ===")
+    workers = max(1, int(getattr(args, "workers", 1) or 1))
+    _print = threading.Lock()
+
+    def run_one(i: int, name: str):
         if args.resume and _task_done(runs_dir, name):
-            print(f"    (resume) 已完成任务，跳过")
-            continue
+            return name, None, None
         try:
             task = load_docker_task(tasks_dir / name)
             res = run_docker_task(
@@ -144,9 +148,31 @@ def _run_docker(args, runs_dir) -> int:
                 cleanup_image=not args.keep_images,
                 runs_dir=runs_dir,
             )
-            _report_run(res)
+            return name, res, None
         except Exception as e:  # noqa: BLE001 - keep going on any per-task failure
-            print(f"    ERROR loading/running task {name}: {type(e).__name__}: {e}")
+            return name, None, f"{type(e).__name__}: {e}"
+
+    def report(i: int, name: str, res, err) -> None:
+        with _print:
+            print(f"\n=== [{i}/{len(selected)}] [{name}] (docker, mode={args.mode}) ===")
+            if res is None and err is None:
+                print("    (resume) 已完成任务，跳过")
+            elif err:
+                print(f"    ERROR loading/running task {name}: {err}")
+            else:
+                _report_run(res)
+
+    if workers <= 1:
+        for i, name in enumerate(selected, 1):
+            n2, res, err = run_one(i, name)
+            report(i, n2, res, err)
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futures = {ex.submit(run_one, i, name): (i, name) for i, name in enumerate(selected, 1)}
+            for fut in as_completed(futures):
+                i, name = futures[fut]
+                n2, res, err = fut.result()
+                report(i, n2, res, err)
 
     _report_summary(collect_results(runs_dir))
     return 0
