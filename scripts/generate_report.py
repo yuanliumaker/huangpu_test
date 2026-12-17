@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from harness import collect_results, summarize  # noqa: E402
+from harness import RUNS_DIR, collect_results, summarize  # noqa: E402
 from report.generate import generate_html_report, generate_markdown_report  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "report" / "output"
@@ -24,17 +24,18 @@ def main() -> int:
     p.add_argument("--runs-dir", default=None)
     args = p.parse_args()
 
-    results = collect_results(Path(args.runs_dir) if args.runs_dir else None)
+    runs_dir = Path(args.runs_dir) if args.runs_dir else RUNS_DIR
+    results = collect_results(runs_dir)
     summary = summarize(results)
     OUT.mkdir(parents=True, exist_ok=True)
 
     if args.format in ("html", "both"):
-        html = generate_html_report(summary, results)
+        html = generate_html_report(summary, results, runs_dir)
         (OUT / "report.html").write_text(html, encoding="utf-8")
         print(f"HTML report -> {OUT / 'report.html'}")
 
     if args.format in ("md", "both"):
-        md = generate_markdown_report(summary, results)
+        md = generate_markdown_report(summary, results, runs_dir)
         (OUT / "report.md").write_text(md, encoding="utf-8")
         print(f"Markdown report -> {OUT / 'report.md'}")
 

@@ -1,19 +1,22 @@
-"""Local terminal backend: executes commands through Git Bash on Windows.
+"""Local terminal backend: executes commands through the host bash shell.
 
 terminal-bench tasks assume a Linux-like shell (``ls``, ``cat``, ``grep``,
-``python``, ``git``, ...).  Git for Windows ships a full MSYS2/GNU coreutils
-userland plus bash, so we execute every command with ``bash -c`` while keeping
-the process working directory set to the task's sandbox directory.
+``python``, ``git``, ...).  We execute every command with ``bash -c`` while
+keeping the process working directory set to the task's sandbox directory:
 
-The Windows filesystem is shared: files the agent writes with ``cat > x``,
+* on Linux/macOS we use the system ``bash``;
+* on Windows we use Git Bash (which ships a full MSYS2/GNU coreutils userland).
+
+The sandbox directory is shared: files the agent writes with ``cat > x``,
 ``python ...`` or ``git`` are visible to the verifier (which runs in the same
-sandbox directory), and vice-versa.
+directory), and vice-versa.
 """
 from __future__ import annotations
 
 import os
 import shutil
 import subprocess
+import sys
 import time
 
 from .base import CommandResult, Terminal
@@ -28,6 +31,12 @@ _BASH_CANDIDATES = [
 
 
 def _find_bash() -> str:
+    # On Linux/macOS the host shell is bash; resolve it from PATH first.
+    if sys.platform != "win32":
+        found = shutil.which("bash")
+        if found:
+            return found
+    # On Windows, prefer the Git Bash install locations (PATH usually lacks it).
     for p in _BASH_CANDIDATES:
         if os.path.isfile(p):
             return p
@@ -35,15 +44,20 @@ def _find_bash() -> str:
     if found:
         return found
     raise RuntimeError(
-        "Git Bash (bash.exe) not found. Install Git for Windows or set the "
-        "terminal backend to a different substrate."
+        "bash not found. On Windows install Git for Windows; on Linux/macOS "
+        "ensure bash is on PATH, or set the terminal backend to a different substrate."
     )
 
 
-# Git Bash ships with ``python`` (the Windows Python on PATH) but often has no
-# ``python3`` alias, which trips up Linux-oriented agents.  Prepend a silent
-# shim so ``python3`` resolves to ``python`` when the real binary is absent.
-_PY3_SHIM = "command -v python3 >/dev/null 2>&1 || python3() { python \"$@\"; }\n"
+# Prepend silent shims so both ``python`` and ``python3`` always resolve,
+# whichever of them the host actually ships:
+#   - Git Bash on Windows typically has ``python`` but not ``python3``;
+#   - Ubuntu Linux typically has ``python3`` but not ``python``.
+# This keeps Linux-oriented agents (which may use either name) working on both.
+_SHELL_PRELUDE = (
+    "command -v python3 >/dev/null 2>&1 || python3() { python \"$@\"; }\n"
+    "command -v python  >/dev/null 2>&1 || python()  { python3 \"$@\"; }\n"
+)
 
 
 class LocalBashTerminal(Terminal):
@@ -66,7 +80,7 @@ class LocalBashTerminal(Terminal):
         try:
             # ``-c`` (non-login, non-interactive) preserves the inherited cwd.
             proc = subprocess.run(
-                [self._bash, "-c", _PY3_SHIM + command],
+                [self._bash, "-c", _SHELL_PRELUDE + command],
                 cwd=workdir,
                 capture_output=True,
                 text=True,

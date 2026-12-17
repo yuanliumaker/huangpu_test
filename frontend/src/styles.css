@@ -97,3 +97,22 @@ h2 { font-size: 16px; margin: 0 0 14px; }
 .s-passed { color: var(--green); font-weight: 600; }
 .s-failed { color: var(--red); font-weight: 600; }
 .s-error { color: var(--amber); font-weight: 600; }
+.s-running { color: var(--blue); font-weight: 600; }
+
+.pane-sub { font-size: 13px; margin: 20px 0 4px; color: var(--text); }
+.pane-sub:first-of-type { margin-top: 0; }
+.pane-note { color: var(--muted); font-size: 11px; margin: 0 0 10px; }
+
+.docker-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.docker-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 8px; border: 1px solid transparent;
+}
+.docker-item.clickable { cursor: pointer; }
+.docker-item.clickable:hover { background: var(--panel2); border-color: var(--border); }
+.docker-name { font-size: 13px; word-break: break-all; }
+.docker-status { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+.dot-running { background: var(--blue); animation: pulse 1.2s ease-in-out infinite; }
+.gpu-tag { background: rgba(210, 153, 34, 0.15); color: var(--amber); border: 1px solid rgba(210, 153, 34, 0.4); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }

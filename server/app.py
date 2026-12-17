@@ -18,6 +18,7 @@ to render a run's steps as they happen.
 from __future__ import annotations
 
 import json
+import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -29,12 +30,16 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from agent.trace import load_trace
-from harness import RUNS_DIR, collect_results, load_tasks, run_task, summarize
+from harness import collect_results, load_tasks, run_task, summarize
+from harness.docker_tasks import default_tasks_dir, list_docker_task_meta
 from report.generate import generate_html_report
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
 REPORT_DIR = PROJECT_ROOT / "report" / "output"
+# Runs directory is configurable so the dashboard can watch the long-running
+# full-benchmark runs (e.g. TB_RUNS_DIR=runs_full89) instead of the default.
+RUNS_DIR = Path(os.environ.get("TB_RUNS_DIR", str(PROJECT_ROOT / "runs")))
 
 app = FastAPI(title="Terminal-Bench Agent Evaluator", version="0.1.0")
 app.add_middleware(
@@ -50,6 +55,39 @@ _lock = threading.Lock()
 
 # Cache of the task catalog (loaded once; tasks are static).
 _TASKS = load_tasks()
+# Metadata for all 89 published real tasks (name/category/difficulty/gpu flag),
+# served to the dashboard so it can show the full benchmark, not just 3 local ones.
+_DOCKER_TASKS = list_docker_task_meta(default_tasks_dir())
+
+
+def _running_runs() -> list[dict]:
+    """List runs currently in progress (trace.jsonl exists, result.json not yet)."""
+    out: list[dict] = []
+    if not RUNS_DIR.is_dir():
+        return out
+    for d in sorted(RUNS_DIR.iterdir()):
+        if not d.is_dir() or (d / "result.json").exists():
+            continue
+        trace = d / "trace.jsonl"
+        if not trace.exists():
+            continue
+        task, steps, model = "", 0, ""
+        try:
+            for line in trace.read_text(encoding="utf-8").splitlines():
+                try:
+                    e = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                t = e.get("type")
+                if t == "run_start":
+                    task = e.get("task", "")
+                    model = e.get("model", "")
+                elif t == "step_start":
+                    steps = e.get("step", steps)
+        except OSError:
+            pass
+        out.append({"run_id": d.name, "task": task, "steps": steps, "model": model})
+    return out
 
 
 class RunRequest(BaseModel):
@@ -78,7 +116,7 @@ def tasks() -> dict:
         }
         for t in _TASKS
     ]
-    return {"local": local, "full_benchmark": _full_benchmark_info()}
+    return {"local": local, "docker": _DOCKER_TASKS, "full_benchmark": _full_benchmark_info()}
 
 
 def _full_benchmark_info() -> dict:
@@ -95,7 +133,7 @@ def _full_benchmark_info() -> dict:
 
 @app.get("/api/runs")
 def list_runs() -> dict:
-    return {"runs": collect_results(RUNS_DIR)}
+    return {"runs": collect_results(RUNS_DIR), "running": _running_runs()}
 
 
 @app.get("/api/status")
@@ -174,7 +212,7 @@ def get_trace(run_id: str) -> dict:
 def report() -> HTMLResponse:
     results = collect_results(RUNS_DIR)
     summary = summarize(results)
-    html = generate_html_report(summary, results)
+    html = generate_html_report(summary, results, RUNS_DIR)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     (REPORT_DIR / "report.html").write_text(html, encoding="utf-8")
     return HTMLResponse(html)

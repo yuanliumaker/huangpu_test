@@ -55,7 +55,10 @@ def main() -> int:
 
 
 def print_install_help() -> None:
-    print("""
+    import platform
+
+    if platform.system() == "Windows":
+        print("""
 Install Docker Desktop for Windows:
   1. Download from https://www.docker.com/products/docker-desktop/
   2. Install (requires admin; it will enable WSL 2 as the backend).
@@ -65,6 +68,17 @@ Install Docker Desktop for Windows:
 
 Alternatives: install Docker Engine via WSL 2 (`wsl --install` then install
 docker-ce inside the distro), or use a cloud sandbox provider through Harbor.
+""")
+    else:
+        print("""
+Install Docker Engine on Linux:
+  1. https://docs.docker.com/engine/install/ubuntu/  (or your distro's page).
+  2. `sudo systemctl enable --now docker` and add your user to the `docker` group.
+  3. Verify with `docker info`.
+
+If Docker Hub is unreachable (common behind the GFW), either add registry
+mirrors to /etc/docker/daemon.json and restart docker, or set TB_DOCKER_MIRRORS
+so the runner pulls via proxy mirrors automatically.
 """)
 
 

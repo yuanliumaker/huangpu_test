@@ -15,6 +15,7 @@ need internet access (the verifier installs pytest/uv on first run).
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -58,14 +59,52 @@ def _docker(*args: str, timeout: float = 600.0, check: bool = True) -> subproces
     return proc
 
 
-def _pull_or_build(task: DockerTask, build: bool) -> str:
-    """Ensure the task image exists; return its local tag."""
+# Docker Hub is unreachable on some networks (e.g. mainland China); these
+# mirrors proxy it.  Ordered by preference; override with TB_DOCKER_MIRRORS
+# (comma-separated).  Each mirror is tried in turn until a pull succeeds.
+_DEFAULT_MIRRORS = [
+    "docker.1ms.run",
+    "hub.rat.dev",
+    "docker.xuanyuan.me",
+    "docker.m.daocloud.io",
+]
+
+
+def _mirrors() -> list[str]:
+    env = os.environ.get("TB_DOCKER_MIRRORS", "").strip()
+    if env:
+        return [m.strip().rstrip("/") for m in env.split(",") if m.strip()]
+    return _DEFAULT_MIRRORS
+
+
+def _pull_or_build(task: DockerTask, build: bool) -> tuple[str, list[str]]:
+    """Ensure the task image exists.
+
+    Returns ``(image_name, cleanup_tags)`` where ``cleanup_tags`` are extra
+    tags pointing at the same image, so the caller can free disk by removing
+    them after the run.
+    """
     tag = f"tb-{task.name}:local"
+    cleanup: list[str] = []
     if not build and task.docker_image:
-        print(f"    pulling image {task.docker_image} ...")
-        r = _docker("pull", task.docker_image, check=False, timeout=task.build_timeout)
+        image = task.docker_image
+        # Already present locally? Use it without touching the network.
+        if _docker("image", "inspect", image, check=False, timeout=30).returncode == 0:
+            return image, cleanup
+        # Try registry mirrors first (Docker Hub itself is often unreachable).
+        for m in _mirrors():
+            mirrored = f"{m}/{image}"
+            print(f"    pulling {mirrored} ...")
+            r = _docker("pull", mirrored, check=False, timeout=max(task.build_timeout, 1800.0))
+            if r.returncode == 0:
+                _docker("tag", mirrored, image, check=False)
+                cleanup.append(mirrored)
+                return image, cleanup
+        # Direct pull as a last resort (works if the daemon has a mirror set).
+        print(f"    pulling {image} ...")
+        r = _docker("pull", image, check=False, timeout=max(task.build_timeout, 1800.0))
         if r.returncode == 0:
-            return task.docker_image
+            return image, cleanup
         print(f"    pull failed, falling back to build: {r.stderr.strip()[:200]}")
     env_dir = task.task_dir / "environment"
     dockerfile = env_dir / "Dockerfile"
@@ -73,7 +112,7 @@ def _pull_or_build(task: DockerTask, build: bool) -> str:
         raise DockerError(f"no Dockerfile for task {task.name} and no pullable image")
     print(f"    building image {tag} from {dockerfile} ...")
     _docker("build", "-t", tag, "-f", str(dockerfile), str(env_dir), timeout=task.build_timeout)
-    return tag
+    return tag, cleanup
 
 
 def run_docker_task(
@@ -83,6 +122,7 @@ def run_docker_task(
     max_steps: int = 30,
     command_timeout: float = 120.0,
     build: bool = False,
+    cleanup_image: bool = True,
     runs_dir: Path | None = None,
     run_id: str | None = None,
 ) -> dict:
@@ -97,9 +137,10 @@ def run_docker_task(
     result = RunResult(task_name=task.name)
     verifier_message = ""
     image = None
+    cleanup_tags: list[str] = []
     agent = None
     try:
-        image = _pull_or_build(task, build)
+        image, cleanup_tags = _pull_or_build(task, build)
 
         # Start the container, keep it alive; copy verifier + solution in.
         _docker("run", "-d", "--name", container, image, "tail", "-f", "/dev/null")
@@ -141,6 +182,11 @@ def run_docker_task(
     finally:
         # Clean up the container regardless of outcome.
         _docker("rm", "-f", container, check=False, timeout=60)
+        # Free the task image unless the caller wants to keep it (disk is the
+        # binding constraint when running many tasks on a small machine).
+        if cleanup_image and image:
+            for t in [image, *cleanup_tags]:
+                _docker("rmi", "-f", t, check=False, timeout=120)
         trace.close()
 
     model_name = (

@@ -26,9 +26,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from harness import collect_results, load_tasks, run_task, summarize  # noqa: E402
+from harness import RUNS_DIR, collect_results, load_tasks, run_task, summarize  # noqa: E402
 from harness.docker_runner import run_docker_task  # noqa: E402
-from harness.docker_tasks import default_tasks_dir, list_docker_tasks, load_docker_task  # noqa: E402
+from harness.docker_tasks import default_tasks_dir, gpu_tasks, list_docker_tasks, load_docker_task  # noqa: E402
 
 SUMMARY_KEYS = ("n_tasks", "total_trials", "n_passed", "n_failed", "n_error", "accuracy")
 
@@ -41,6 +41,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--max-steps", type=int, default=30)
     p.add_argument("--backend", default="local", choices=["local", "docker", "harbor"])
     p.add_argument("--build", action="store_true", help="(docker) build image instead of pull")
+    p.add_argument("--keep-images", action="store_true", help="(docker) keep pulled images after each run")
+    p.add_argument("--skip-gpu", action="store_true", help="(docker) skip GPU / deep-learning tasks")
+    p.add_argument("--resume", action="store_true", help="(docker) skip tasks that already have a result.json in runs-dir")
     p.add_argument("--command-timeout", type=float, default=120.0)
     p.add_argument("--runs-dir", default=None)
     p.add_argument("--list-tasks", action="store_true", help="list available tasks and exit")
@@ -90,9 +93,32 @@ def main() -> int:
     return 0
 
 
+def _task_done(runs_dir: Path, name: str) -> bool:
+    """Return True if any result.json under runs_dir already recorded this task."""
+    if not runs_dir or not runs_dir.is_dir():
+        return False
+    for d in runs_dir.iterdir():
+        rj = d / "result.json"
+        if not rj.exists():
+            continue
+        try:
+            if json.loads(rj.read_text(encoding="utf-8")).get("task") == name:
+                return True
+        except (OSError, ValueError):
+            continue
+    return False
+
+
 def _run_docker(args, runs_dir) -> int:
+    runs_dir = runs_dir or RUNS_DIR
     tasks_dir = default_tasks_dir()
     all_names = list_docker_tasks(tasks_dir)
+    if args.skip_gpu:
+        skip = gpu_tasks()
+        skipped = sorted(n for n in all_names if n in skip)
+        all_names = [n for n in all_names if n not in skip]
+        print(f"跳过 {len(skipped)} 个 GPU/深度学习任务：{', '.join(skipped)}")
+        print(f"剩余 {len(all_names)} 个非 GPU 任务")
     by_name = {n: n for n in all_names}
     selected = [n for n in args.tasks] if args.tasks else all_names
     missing = [n for n in selected if n not in by_name]
@@ -101,19 +127,26 @@ def _run_docker(args, runs_dir) -> int:
         print(f"available ({len(all_names)}): " + ", ".join(all_names[:20]) + " ...")
         return 2
 
-    for name in selected:
-        task = load_docker_task(tasks_dir / name)
-        print(f"\n=== [{task.name}] {task.title} (docker, mode={args.mode}) ===")
-        res = run_docker_task(
-            task,
-            mode=args.mode,
-            model=args.model,
-            max_steps=args.max_steps,
-            command_timeout=args.command_timeout,
-            build=args.build,
-            runs_dir=runs_dir,
-        )
-        _report_run(res)
+    for i, name in enumerate(selected, 1):
+        print(f"\n=== [{i}/{len(selected)}] [{name}] (docker, mode={args.mode}) ===")
+        if args.resume and _task_done(runs_dir, name):
+            print(f"    (resume) 已完成任务，跳过")
+            continue
+        try:
+            task = load_docker_task(tasks_dir / name)
+            res = run_docker_task(
+                task,
+                mode=args.mode,
+                model=args.model,
+                max_steps=args.max_steps,
+                command_timeout=args.command_timeout,
+                build=args.build,
+                cleanup_image=not args.keep_images,
+                runs_dir=runs_dir,
+            )
+            _report_run(res)
+        except Exception as e:  # noqa: BLE001 - keep going on any per-task failure
+            print(f"    ERROR loading/running task {name}: {type(e).__name__}: {e}")
 
     _report_summary(collect_results(runs_dir))
     return 0

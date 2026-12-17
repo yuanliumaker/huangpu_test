@@ -3,9 +3,9 @@
 A *Terminal* is the only thing the agent needs to execute commands.  Different
 backends implement the same interface over different execution substrates:
 
-* ``LocalBashTerminal`` -- runs commands through Git Bash on this Windows host
-  (no Docker required).  This is the default and what the curated local tasks
-  use.
+* ``LocalBashTerminal`` -- runs commands through the host bash (Linux/macOS
+  system shell, or Git Bash on Windows; no Docker required).  This is the
+  default and what the curated local tasks use.
 * ``DockerTerminal`` -- runs commands inside a task's Docker container
   (requires Docker; used to run the *real* 89 terminal-bench tasks).
 * ``HarborTerminal`` -- thin adapter over the ``harbor`` CLI for the official

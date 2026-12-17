@@ -47,7 +47,7 @@ class LLMClient:
         base_url: str | None = None,
         api_key: str | None = None,
         model: str | None = None,
-        max_tokens: int = 8192,
+        max_tokens: int | None = None,
         temperature: float = 0.0,
         timeout: float = 180.0,
         api_path: str = "/v1/messages",
@@ -55,7 +55,15 @@ class LLMClient:
         self.base_url = (base_url or os.environ.get("ANTHROPIC_BASE_URL", "")).rstrip("/")
         self.api_key = api_key or os.environ.get("ANTHROPIC_AUTH_TOKEN", "")
         self.model = model or os.environ.get("ANTHROPIC_DEFAULT_HAIKU_MODEL", "deepseek-v4-pro")
-        self.max_tokens = max_tokens
+        # Reasoning models (e.g. deepseek-v4-pro) spend output tokens on internal
+        # thinking before emitting the visible text block. A too-small budget
+        # truncates the response to an empty text block (the "empty response"
+        # failure mode), so default high; override with ANTHROPIC_MAX_TOKENS.
+        self.max_tokens = (
+            max_tokens
+            if max_tokens is not None
+            else int(os.environ.get("ANTHROPIC_MAX_TOKENS", "16384"))
+        )
         self.temperature = temperature
         self.timeout = timeout
         self.api_path = api_path

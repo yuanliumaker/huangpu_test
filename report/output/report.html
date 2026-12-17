@@ -30,40 +30,36 @@ code { background:#202a36; padding:2px 6px; border-radius:4px; font-size:12px; }
 <body>
 <div class="wrap">
 <h1>Terminal-Bench 智能体评测报告</h1>
-<div class="sub">生成时间 2026-12-17T13:06:20 · 本地沙箱后端 · 忠实复刻 terminal-bench 2.1 的「指令→轨迹→校验→0/1 奖励」评测语义</div>
+<div class="sub">生成时间 2026-12-17T15:23:18 · Docker 真实容器（terminal-bench 2.1 官方任务） · terminal-bench 2.1「指令→轨迹→校验→0/1 奖励」评测语义</div>
 
 <div class="cards">
-<div class="card"><div class="card-value ">3</div><div class="card-label">任务</div></div>
-<div class="card"><div class="card-value ">4</div><div class="card-label">试次</div></div>
-<div class="card"><div class="card-value green">4</div><div class="card-label">通过</div></div>
+<div class="card"><div class="card-value ">1</div><div class="card-label">任务</div></div>
+<div class="card"><div class="card-value ">1</div><div class="card-label">试次</div></div>
+<div class="card"><div class="card-value green">0</div><div class="card-label">通过</div></div>
 <div class="card"><div class="card-value red">0</div><div class="card-label">失败</div></div>
-<div class="card"><div class="card-value amber">0</div><div class="card-label">异常</div></div>
-<div class="card"><div class="card-value blue">100%</div><div class="card-label">准确率</div></div>
-<div class="card"><div class="card-value ">134662</div><div class="card-label">总 tokens</div></div>
-<div class="card"><div class="card-value ">997.13s</div><div class="card-label">总耗时</div></div>
+<div class="card"><div class="card-value amber">1</div><div class="card-label">异常</div></div>
+<div class="card"><div class="card-value blue">0%</div><div class="card-label">准确率</div></div>
+<div class="card"><div class="card-value ">160664</div><div class="card-label">总 tokens</div></div>
+<div class="card"><div class="card-value ">3398.13s</div><div class="card-label">总耗时</div></div>
 </div>
 
 <h2>一、总体结论</h2>
-<p>在 3 个本地复刻任务上共运行 <b>4</b> 个试次，智能体通过 <b>4</b> 个、失败 <b>0</b> 个、异常 <b>0</b> 个，试次准确率 <b>100%</b>。</p>
+<p>在 <b>1</b> 个任务上共运行 <b>1</b> 个试次，智能体通过 <b>0</b> 个、失败 <b>0</b> 个、异常 <b>1</b> 个，试次准确率 <b>0%</b>。</p>
 
 <h2>二、分类维度评价</h2>
-<table><tr><th>类别</th><th>通过/总数</th><th>准确率</th></tr><tr><td>data-processing</td><td>3/3</td><td>100%</td></tr>
-<tr><td>software-engineering</td><td>1/1</td><td>100%</td></tr></table>
+<table><tr><th>类别</th><th>通过/总数</th><th>准确率</th></tr><tr><td>scientific-computing</td><td>0/1</td><td>0%</td></tr></table>
 
 <h2>三、逐任务明细</h2>
-<table><tr><th>任务</th><th>类别</th><th>难度</th><th>模型</th><th>结果</th><th>步数</th><th>耗时</th><th>tokens</th><th>校验/错误信息</th></tr><tr><td>fix-git</td><td>software-engineering</td><td>easy</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>7</td><td>27.01s</td><td>5556</td><td>lost commit recovered and merged into master</td></tr>
-<tr><td>regex-log</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>8</td><td>331.16s</td><td>36967</td><td>regex matches exactly the expected dates</td></tr>
-<tr><td>sqlite-truncate</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>23</td><td>479.13s</td><td>64453</td><td>recovered 8/8 rows</td></tr>
-<tr><td>sqlite-truncate</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>6</td><td>159.83s</td><td>27686</td><td>recovered 8/8 rows</td></tr></table>
+<table><tr><th>任务</th><th>类别</th><th>难度</th><th>模型</th><th>结果</th><th>步数</th><th>耗时</th><th>tokens</th><th>校验/错误信息</th></tr><tr><td>adaptive-rejection-sampler</td><td>scientific-computing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-error">异常</td><td>5</td><td>3398.13s</td><td>160664</td><td>verifier failed (reward=0):  Downloading numpy |  Downloading scipy | Installed 8 packages in 22ms</td></tr></table>
 
 <h2>四、失败分析</h2>
-<p class="muted">无失败任务。</p>
+<div class='fail'><h4>adaptive-rejection-sampler · 步数/超时预算不足</h4><p>verifier failed (reward=0):  Downloading numpy |  Downloading scipy | Installed 8 packages in 22ms ReadTimeout: timed out</p><ul class='traj'><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li></ul></div>
 
 <h2>五、优化建议</h2>
-<ul class="recs"><li>所有任务全部通过，当前智能体在本地任务集上已达到评价标准。可在接入 Docker 后扩展到完整 89 任务集验证。</li></ul>
+<ul class="recs"><li>当前准确率 0%（0/1），优先修复失败任务。</li><li>检测到 19 次不可解析的模型响应——考虑收紧输出协议提示词或增强 JSON 解析容错。</li></ul>
 
 <h2>六、说明</h2>
-<p class="muted">本报告基于本地沙箱后端（Git Bash）对 terminal-bench 2.1 中可本地复刻任务的忠实适配。官方 89 任务全集需 Docker 环境，社区排行榜提交目前关闭。接入 Docker 后，同一智能体与评测 harness 可直接切换到真实容器任务。</p>
+<p class="muted">本报告基于 Docker 真实容器（terminal-bench 2.1 官方任务） 的评测结果。每个任务独立运行：指令 → 智能体轨迹 → 官方校验脚本 → 0/1 奖励。Docker 任务经 registry 镜像源拉取镜像（Docker Hub 直连不可用时可配置镜像加速）。</p>
 </div>
 </body>
 </html>

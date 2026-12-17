@@ -14,10 +14,38 @@ inspection work without Docker.
 """
 from __future__ import annotations
 
+import os
 import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+
+# Tasks that need a GPU (or are deep-learning training/inference) and are
+# infeasible / extremely slow on a CPU-only laptop.  terminal-bench 2.1 marks
+# every task `gpus = 0` in task.toml (it ships CPU-only PyTorch wheels), so
+# "GPU-ness" is inferred from the task's model/training nature, not its TOML.
+# Override with the TB_SKIP_TASKS env var (comma-separated) if needed.
+GPU_TASKS: frozenset[str] = frozenset(
+    {
+        "bn-fit-modify",              # batch-norm fitting on a training dataset
+        "caffe-cifar-10",             # Caffe training on CIFAR-10
+        "gpt2-codegolf",              # GPT-2 model inference
+        "hf-model-inference",         # HuggingFace model inference
+        "mteb-leaderboard",           # MTEB embedding-model evaluation
+        "mteb-retrieve",              # MTEB embedding-model retrieval
+        "pytorch-model-recovery",     # PyTorch model recovery
+        "torch-pipeline-parallelism", # PyTorch pipeline parallelism
+        "train-fasttext",             # fastText training
+    }
+)
+
+
+def gpu_tasks() -> frozenset[str]:
+    """Return the set of GPU / deep-learning task names to skip."""
+    env = os.environ.get("TB_SKIP_TASKS", "").strip()
+    if env:
+        return frozenset(t.strip() for t in env.split(",") if t.strip())
+    return GPU_TASKS
 
 
 @dataclass
@@ -95,3 +123,40 @@ def default_tasks_dir() -> Path:
 
     root = _P(__file__).resolve().parent.parent
     return root / "terminal-bench-2-1-main" / "tasks"
+
+
+def list_docker_task_meta(tasks_dir: Path) -> list[dict]:
+    """Return lightweight metadata for every real task (no instruction/Dockerfile).
+
+    Reads only ``task.toml`` so it is cheap enough to serve on every dashboard
+    poll. Includes a ``gpu`` flag (from the GPU_TASKS blacklist) so the UI can
+    mark the 9 deep-learning tasks that are skipped on a CPU-only laptop.
+    """
+    out: list[dict] = []
+    if not tasks_dir.is_dir():
+        return out
+    skip = gpu_tasks()
+    for d in sorted(tasks_dir.iterdir()):
+        toml_path = d / "task.toml"
+        if not d.is_dir() or not toml_path.exists():
+            continue
+        try:
+            data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
+        except (OSError, tomllib.TOMLDecodeError):
+            continue
+        task = data.get("task", {})
+        meta = data.get("metadata", {})
+        env = data.get("environment", {})
+        name = d.name
+        out.append(
+            {
+                "name": name,
+                "title": task.get("description", name),
+                "category": meta.get("category", "unknown"),
+                "difficulty": meta.get("difficulty", "unknown"),
+                "docker_image": env.get("docker_image"),
+                "gpu": name in skip,
+                "source": task.get("name", name),
+            }
+        )
+    return out

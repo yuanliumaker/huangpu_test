@@ -37,7 +37,16 @@ _CLASS_LABELS = {
 }
 
 
-def _recommendations(summary: dict, results: list[dict]) -> list[str]:
+def _backend_label(results: list[dict]) -> str:
+    backends = {r.get("backend") for r in results}
+    if backends == {"docker"}:
+        return "Docker 真实容器（terminal-bench 2.1 官方任务）"
+    if backends == {"local"}:
+        return "本地沙箱后端"
+    return "本地沙箱/Docker 混合后端"
+
+
+def _recommendations(summary: dict, results: list[dict], runs_dir: Path = RUNS_DIR) -> list[str]:
     recs: list[str] = []
     cls = summary.get("classification", {})
     total = summary["total_trials"]
@@ -46,7 +55,7 @@ def _recommendations(summary: dict, results: list[dict]) -> list[str]:
 
     acc = summary["accuracy"]
     if acc == 1.0:
-        recs.append("所有任务全部通过，当前智能体在本地任务集上已达到评价标准。可在接入 Docker 后扩展到完整 89 任务集验证。")
+        recs.append("所有任务全部通过，当前智能体已达到评价标准。")
     else:
         recs.append(f"当前准确率 {acc:.0%}（{summary['n_passed']}/{total}），优先修复失败任务。")
 
@@ -68,7 +77,7 @@ def _recommendations(summary: dict, results: list[dict]) -> list[str]:
     unparsed = 0
     for r in results:
         if not r["passed"]:
-            events = load_trace(str(RUNS_DIR / r["run_id"] / "trace.jsonl"))
+            events = load_trace(str(runs_dir / r["run_id"] / "trace.jsonl"))
             unparsed += sum(1 for e in events if "unparseable" in str(e.get("text", "")))
     if unparsed:
         recs.append(
@@ -117,13 +126,13 @@ def _category_rows(summary: dict) -> str:
     return "\n".join(rows) or "<tr><td colspan=3>无数据</td></tr>"
 
 
-def _failure_detail(results: list[dict]) -> str:
+def _failure_detail(results: list[dict], runs_dir: Path = RUNS_DIR) -> str:
     fails = [r for r in results if not r["passed"]]
     if not fails:
         return '<p class="muted">无失败任务。</p>'
     blocks = []
     for r in fails:
-        events = load_trace(str(RUNS_DIR / r["run_id"] / "trace.jsonl"))
+        events = load_trace(str(runs_dir / r["run_id"] / "trace.jsonl"))
         steps = [
             e for e in events
             if e.get("type") in ("thought", "action", "observation") and e.get("step")
@@ -145,10 +154,11 @@ def _failure_detail(results: list[dict]) -> str:
     return "\n".join(blocks)
 
 
-def generate_html_report(summary: dict, results: list[dict]) -> str:
+def generate_html_report(summary: dict, results: list[dict], runs_dir: Path = RUNS_DIR) -> str:
     acc = summary["accuracy"]
     acc_pct = f"{acc:.0%}"
-    recs = "".join(f"<li>{_esc(r)}</li>" for r in _recommendations(summary, results))
+    backend_label = _backend_label(results)
+    recs = "".join(f"<li>{_esc(r)}</li>" for r in _recommendations(summary, results, runs_dir))
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -181,7 +191,7 @@ code {{ background:#202a36; padding:2px 6px; border-radius:4px; font-size:12px; 
 <body>
 <div class="wrap">
 <h1>Terminal-Bench 智能体评测报告</h1>
-<div class="sub">生成时间 {summary['generated_at']} · 本地沙箱后端 · 忠实复刻 terminal-bench 2.1 的「指令→轨迹→校验→0/1 奖励」评测语义</div>
+<div class="sub">生成时间 {summary['generated_at']} · {backend_label} · terminal-bench 2.1「指令→轨迹→校验→0/1 奖励」评测语义</div>
 
 <div class="cards">
 {_metric_card("任务", summary['n_tasks'], "")}
@@ -195,7 +205,7 @@ code {{ background:#202a36; padding:2px 6px; border-radius:4px; font-size:12px; 
 </div>
 
 <h2>一、总体结论</h2>
-<p>在 {summary['n_tasks']} 个本地复刻任务上共运行 <b>{summary['total_trials']}</b> 个试次，智能体通过 <b>{summary['n_passed']}</b> 个、失败 <b>{summary['n_failed']}</b> 个、异常 <b>{summary['n_error']}</b> 个，试次准确率 <b>{acc_pct}</b>。</p>
+<p>在 <b>{summary['n_tasks']}</b> 个任务上共运行 <b>{summary['total_trials']}</b> 个试次，智能体通过 <b>{summary['n_passed']}</b> 个、失败 <b>{summary['n_failed']}</b> 个、异常 <b>{summary['n_error']}</b> 个，试次准确率 <b>{acc_pct}</b>。</p>
 
 <h2>二、分类维度评价</h2>
 <table><tr><th>类别</th><th>通过/总数</th><th>准确率</th></tr>{_category_rows(summary)}</table>
@@ -204,19 +214,19 @@ code {{ background:#202a36; padding:2px 6px; border-radius:4px; font-size:12px; 
 <table><tr><th>任务</th><th>类别</th><th>难度</th><th>模型</th><th>结果</th><th>步数</th><th>耗时</th><th>tokens</th><th>校验/错误信息</th></tr>{_run_rows(results)}</table>
 
 <h2>四、失败分析</h2>
-{_failure_detail(results)}
+{_failure_detail(results, runs_dir)}
 
 <h2>五、优化建议</h2>
 <ul class="recs">{recs}</ul>
 
 <h2>六、说明</h2>
-<p class="muted">本报告基于本地沙箱后端（Git Bash）对 terminal-bench 2.1 中可本地复刻任务的忠实适配。官方 89 任务全集需 Docker 环境，社区排行榜提交目前关闭。接入 Docker 后，同一智能体与评测 harness 可直接切换到真实容器任务。</p>
+<p class="muted">本报告基于 {backend_label} 的评测结果。每个任务独立运行：指令 → 智能体轨迹 → 官方校验脚本 → 0/1 奖励。Docker 任务经 registry 镜像源拉取镜像（Docker Hub 直连不可用时可配置镜像加速）。</p>
 </div>
 </body>
 </html>"""
 
 
-def generate_markdown_report(summary: dict, results: list[dict]) -> str:
+def generate_markdown_report(summary: dict, results: list[dict], runs_dir: Path = RUNS_DIR) -> str:
     lines = [
         "# Terminal-Bench 智能体评测报告",
         "",
@@ -238,7 +248,7 @@ def generate_markdown_report(summary: dict, results: list[dict]) -> str:
             f"{r.get('tokens', {}).get('total', 0)} | {msg} |"
         )
     lines += ["", "## 优化建议", ""]
-    for rec in _recommendations(summary, results):
+    for rec in _recommendations(summary, results, runs_dir):
         lines.append(f"- {rec}")
     lines.append("")
     return "\n".join(lines)

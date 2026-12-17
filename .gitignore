@@ -8,6 +8,7 @@ venv/
 
 # Runtime artifacts (agent traces, results, reports, sandboxes)
 runs/
+runs_full89/
 sandbox/
 *.log
 
@@ -18,6 +19,9 @@ frontend/dist/
 # Probe / temp
 _probe_llm.py
 tb.tar.gz
+
+# 迁移脚本（含明文 API key，不提交）
+migrate.sh
 
 # IDE / OS
 .idea/

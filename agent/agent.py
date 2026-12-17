@@ -43,12 +43,14 @@ class ReActAgent:
         terminal,
         max_steps: int = 30,
         command_timeout: float = 120.0,
+        max_consecutive_errors: int = 5,
         on_event=None,
     ):
         self.llm = llm
         self.terminal = terminal
         self.max_steps = max_steps
         self.command_timeout = command_timeout
+        self.max_consecutive_errors = max_consecutive_errors
         self.on_event = on_event
 
     def _emit(self, event: dict[str, Any]) -> None:
@@ -80,6 +82,7 @@ class ReActAgent:
 
         try:
             step = 0
+            consecutive_errors = 0
             for step in range(1, self.max_steps + 1):
                 self._emit({"type": "step_start", "step": step})
 
@@ -92,6 +95,7 @@ class ReActAgent:
                 action = obj.get("action", "")
 
                 if action == "error":
+                    consecutive_errors += 1
                     self._emit(
                         {
                             "type": "thought",
@@ -99,6 +103,12 @@ class ReActAgent:
                             "text": f"(unparseable response) {obj.get('thought', '')[:500]}",
                         }
                     )
+                    if consecutive_errors >= self.max_consecutive_errors:
+                        result.error = (
+                            f"agent gave {consecutive_errors} consecutive "
+                            "unparseable/empty responses"
+                        )
+                        break
                     history.append({"role": "assistant", "content": resp.text})
                     history.append({"role": "user", "content": "Invalid response. " + nudge()})
                     continue
@@ -119,11 +129,19 @@ class ReActAgent:
 
                 command = (obj.get("command") or "").strip()
                 if not command:
+                    consecutive_errors += 1
                     self._emit({"type": "thought", "step": step, "text": thought})
+                    if consecutive_errors >= self.max_consecutive_errors:
+                        result.error = (
+                            f"agent gave {consecutive_errors} consecutive responses "
+                            "without a command"
+                        )
+                        break
                     history.append({"role": "assistant", "content": resp.text})
                     history.append({"role": "user", "content": nudge()})
                     continue
 
+                consecutive_errors = 0
                 self._emit({"type": "thought", "step": step, "text": thought})
                 self._emit(
                     {
