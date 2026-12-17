@@ -127,7 +127,7 @@ export default function App() {
           <h1>Terminal-Bench 智能体评测台</h1>
           <div className="subtitle">
             本地沙箱后端 · 忠实复刻 terminal-bench 2.1 评测语义 · 已收录{' '}
-            {benchmark.published_task_count ?? 89} 个官方任务（本地可跑 {tasks.length} 个）
+            {benchmark.published_task_count ?? 89} 个官方任务
           </div>
         </div>
         <button className="btn primary" onClick={openReport}>
