@@ -27,7 +27,7 @@ def run_task(
     model: str | None = None,
     max_steps: int = 40,
     backend: str = "local",
-    command_timeout: float = 120.0,
+    command_timeout: float = 300.0,
     runs_dir: Path | None = None,
     run_id: str | None = None,
 ) -> dict:
@@ -77,7 +77,9 @@ def run_task(
             }
         )
     except Exception as e:  # noqa: BLE001
-        result = RunResult(task_name=task.name, status="error", error=f"{type(e).__name__}: {e}")
+        # 保留 agent 已记录的 steps/tokens/final_summary，仅标记 error。
+        result.status = "error"
+        result.error = f"{type(e).__name__}: {e}"
         verifier_message = f"harness error: {e}"
         trace.emit(
             {"type": "verification", "reward": 0, "passed": False, "message": verifier_message}

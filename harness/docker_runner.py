@@ -141,7 +141,7 @@ def run_docker_task(
     mode: str = "llm",
     model: str | None = None,
     max_steps: int = 40,
-    command_timeout: float = 120.0,
+    command_timeout: float = 300.0,
     build: bool = False,
     cleanup_image: bool = True,
     runs_dir: Path | None = None,
@@ -197,7 +197,10 @@ def run_docker_task(
             {"type": "verification", "reward": result.reward, "passed": passed, "message": verifier_message}
         )
     except Exception as e:  # noqa: BLE001
-        result = RunResult(task_name=task.name, status="error", error=f"{type(e).__name__}: {e}")
+        # 保留 agent 已记录的 steps/tokens/final_summary，仅标记 error，
+        # 避免 verifier 超时等异常把 agent 轨迹信息清零。
+        result.status = "error"
+        result.error = f"{type(e).__name__}: {e}"
         verifier_message = f"harness error: {e}"
         trace.emit({"type": "verification", "reward": 0, "passed": False, "message": verifier_message})
     finally:

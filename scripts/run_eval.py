@@ -47,7 +47,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--skip-gpu", action="store_true", help="(docker) skip GPU / deep-learning tasks")
     p.add_argument("--resume", action="store_true", help="(docker) skip tasks that already have a result.json in runs-dir")
     p.add_argument("--workers", type=int, default=1, help="(docker) 并行运行的任务数（1=串行）")
-    p.add_argument("--command-timeout", type=float, default=120.0)
+    p.add_argument("--command-timeout", type=float, default=300.0)
     p.add_argument("--runs-dir", default=None)
     p.add_argument("--list-tasks", action="store_true", help="list available tasks and exit")
     return p.parse_args()

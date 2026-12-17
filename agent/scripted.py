@@ -18,7 +18,7 @@ from .trace import now_iso
 class ScriptedAgent:
     """Replays a fixed command list; expects ``commands`` to be supplied per run."""
 
-    def __init__(self, terminal, command_timeout: float = 120.0, on_event=None):
+    def __init__(self, terminal, command_timeout: float = 300.0, on_event=None):
         self.terminal = terminal
         self.command_timeout = command_timeout
         self.on_event = on_event
