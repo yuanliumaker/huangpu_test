@@ -158,25 +158,43 @@ def _configure_mirrors(container: str) -> None:
         "done"
     )
     _docker("exec", "-u", "0", container, "bash", "-lc", apt_script, check=False, timeout=60)
-    # pip -> Tsinghua PyPI, and pre-install uv so the verifiers that shell out to
-    # `curl astral.sh/uv/install.sh | sh` (which then downloads the uv binary
-    # from github at ~28 KB/s) do not blow their 900-1200s timeout.  If pip is
-    # absent (e.g. plain ubuntu images) this is a no-op and the verifier falls
-    # back to the slow github download; that is still better than failing fast.
+    # Copy the host's uv/uvx binaries into the container.  Every verifier does
+    # `curl astral.sh/uv/install.sh | sh`, which then downloads the uv binary
+    # from github at ~28 KB/s and blows the 900-1200s verifier timeout.  The
+    # host's uv is already on local disk, so `docker cp` sidesteps the download
+    # entirely and — crucially — works on minimal images with *no* python/pip
+    # (compile-compcert, adaptive-rejection-sampler), where `pip install uv`
+    # cannot.  We touch /tmp/uv_preinstalled so _verify() injects
+    # UV_DOWNLOAD_URL=http://127.0.0.1:1 and the verifier's install.sh fails
+    # fast instead of re-downloading uv from github.
+    host_uv = shutil.which("uv") or os.path.expanduser("~/.local/bin/uv")
+    host_uvx = shutil.which("uvx") or os.path.expanduser("~/.local/bin/uvx")
+    if os.path.exists(host_uv):
+        _docker("cp", host_uv, f"{container}:/usr/local/bin/uv", check=False, timeout=180)
+        _docker("exec", "-u", "0", container, "chmod", "+x", "/usr/local/bin/uv", check=False, timeout=30)
+        if os.path.exists(host_uvx):
+            _docker("cp", host_uvx, f"{container}:/usr/local/bin/uvx", check=False, timeout=180)
+        else:
+            _docker("exec", "-u", "0", container, "ln", "-sf", "/usr/local/bin/uv", "/usr/local/bin/uvx", check=False, timeout=30)
+        _docker("exec", "-u", "0", container, "chmod", "+x", "/usr/local/bin/uvx", check=False, timeout=30)
+        _docker("exec", "-u", "0", container, "touch", "/tmp/uv_preinstalled", check=False, timeout=30)
+    # pip -> Tsinghua PyPI.  This is now a fallback for images where the copied
+    # uv binary cannot run (e.g. musl/Alpine); --break-system-packages is needed
+    # on Ubuntu 24.04 (PEP 668 externally-managed python3-pip).
     pip_script = (
         "mkdir -p /root/.config/pip /root/.pip /root/.local/bin; "
         "printf '[global]\\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple\\n' "
         "> /root/.config/pip/pip.conf; "
         "cp /root/.config/pip/pip.conf /root/.pip/pip.conf 2>/dev/null || true; "
         "if (python3 -m pip --version >/dev/null 2>&1); then "
-        "  python3 -m pip install -q uv 2>/dev/null && touch /tmp/uv_preinstalled; "
+        "  python3 -m pip install -q --break-system-packages uv 2>/dev/null && touch /tmp/uv_preinstalled; "
         "elif (pip --version >/dev/null 2>&1); then "
-        "  pip install -q uv 2>/dev/null && touch /tmp/uv_preinstalled; "
+        "  pip install -q --break-system-packages uv 2>/dev/null && touch /tmp/uv_preinstalled; "
         "elif (pip3 --version >/dev/null 2>&1); then "
-        "  pip3 install -q uv 2>/dev/null && touch /tmp/uv_preinstalled; "
+        "  pip3 install -q --break-system-packages uv 2>/dev/null && touch /tmp/uv_preinstalled; "
         "fi; "
         # The verifier does `source $HOME/.local/bin/env` after install.sh; make
-        # that succeed even though we preinstalled uv via pip.
+        # that succeed even though we preinstalled uv.
         "printf 'export PATH=\"$HOME/.local/bin:$PATH\"\\n' > /root/.local/bin/env 2>/dev/null || true"
     )
     _docker("exec", "-u", "0", container, "bash", "-lc", pip_script, check=False, timeout=120)
