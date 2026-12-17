@@ -1,0 +1,108 @@
+"""Thin Anthropic-Messages-format LLM client (no SDK dependency).
+
+The environment exposes an Anthropic-compatible gateway
+(``ANTHROPIC_BASE_URL`` + ``ANTHROPIC_AUTH_TOKEN``) that proxies several models
+(kimi-k2.6, MiniMax-M2.7, deepseek-v4-pro, ...).  We speak the Anthropic
+Messages API over plain HTTP with ``httpx`` so the agent has no dependency on a
+specific vendor SDK and works against any Anthropic-compatible endpoint.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+import httpx
+
+
+@dataclass
+class LLMResponse:
+    text: str
+    model: str = ""
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_creation_tokens: int = 0
+
+    @property
+    def total_tokens(self) -> int:
+        return self.input_tokens + self.output_tokens
+
+
+def _extract_text(content) -> str:
+    """Handle both list-of-blocks and plain-string content shapes."""
+    if isinstance(content, str):
+        return content
+    parts: list[str] = []
+    for block in content or []:
+        if isinstance(block, dict) and block.get("type") == "text":
+            parts.append(block.get("text", ""))
+        elif isinstance(block, str):
+            parts.append(block)
+    return "".join(parts)
+
+
+class LLMClient:
+    def __init__(
+        self,
+        base_url: str | None = None,
+        api_key: str | None = None,
+        model: str | None = None,
+        max_tokens: int = 8192,
+        temperature: float = 0.0,
+        timeout: float = 180.0,
+        api_path: str = "/v1/messages",
+    ):
+        self.base_url = (base_url or os.environ.get("ANTHROPIC_BASE_URL", "")).rstrip("/")
+        self.api_key = api_key or os.environ.get("ANTHROPIC_AUTH_TOKEN", "")
+        self.model = model or os.environ.get("ANTHROPIC_DEFAULT_HAIKU_MODEL", "deepseek-v4-pro")
+        self.max_tokens = max_tokens
+        self.temperature = temperature
+        self.timeout = timeout
+        self.api_path = api_path
+        if not self.base_url:
+            raise ValueError("LLM base URL is not configured (set ANTHROPIC_BASE_URL)")
+
+    def complete(
+        self,
+        system: str,
+        messages: list[dict],
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ) -> LLMResponse:
+        url = self.base_url + self.api_path
+        body: dict = {
+            "model": self.model,
+            "max_tokens": max_tokens or self.max_tokens,
+            "messages": messages,
+        }
+        if system:
+            body["system"] = system
+        t = self.temperature if temperature is None else temperature
+        if t is not None:
+            body["temperature"] = t
+
+        headers = {
+            "content-type": "application/json",
+            "x-api-key": self.api_key,
+            "anthropic-version": "2023-06-01",
+        }
+        resp = httpx.post(url, json=body, headers=headers, timeout=self.timeout)
+        if resp.status_code >= 400:
+            detail = resp.text[:1000]
+            raise RuntimeError(
+                f"LLM request failed ({resp.status_code}) for model={self.model}: {detail}"
+            )
+        data = resp.json()
+        usage = data.get("usage") or {}
+        return LLMResponse(
+            text=_extract_text(data.get("content")),
+            model=data.get("model", self.model),
+            input_tokens=int(usage.get("input_tokens", 0)),
+            output_tokens=int(usage.get("output_tokens", 0)),
+            cache_read_tokens=int(usage.get("cache_read_input_tokens", 0)),
+            cache_creation_tokens=int(usage.get("cache_creation_input_tokens", 0)),
+        )
+
+
+def default_client(model: str | None = None, **kwargs) -> LLMClient:
+    return LLMClient(model=model, **kwargs)

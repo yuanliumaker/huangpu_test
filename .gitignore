@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Runtime artifacts (agent traces, results, reports, sandboxes)
+runs/
+sandbox/
+*.log
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+
+# Probe / temp
+_probe_llm.py
+tb.tar.gz
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

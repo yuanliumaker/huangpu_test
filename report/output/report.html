@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal-Bench 智能体评测报告</title>
+<style>
+:root { --bg:#0f1419; --panel:#1a212b; --border:#2a3441; --text:#e6edf3; --muted:#8b98a5;
+  --green:#3fb950; --red:#f85149; --amber:#d29922; --blue:#58a6ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.6 -apple-system,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif; }
+.wrap { max-width:1080px; margin:0 auto; padding:32px 20px; }
+h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:18px; margin:32px 0 12px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+.sub { color:var(--muted); margin-bottom:24px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:8px; }
+.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.card-value { font-size:28px; font-weight:700; } .card-label { color:var(--muted); margin-top:4px; }
+.green { color:var(--green); } .red { color:var(--red); } .amber { color:var(--amber); } .blue { color:var(--blue); }
+table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+th,td { padding:9px 12px; text-align:left; border-bottom:1px solid var(--border); font-size:13px; }
+th { background:#202a36; color:var(--muted); font-weight:600; }
+.s-passed { color:var(--green); font-weight:600; } .s-failed { color:var(--red); font-weight:600; } .s-error { color:var(--amber); font-weight:600; }
+.fail { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--red); border-radius:8px; padding:14px; margin:12px 0; }
+.fail h4 { margin:0 0 6px; }
+.traj { margin:8px 0 0; padding-left:20px; color:var(--muted); font-size:12px; } .traj li { margin:4px 0; }
+ul.recs { line-height:1.9; } .muted { color:var(--muted); }
+code { background:#202a36; padding:2px 6px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Terminal-Bench 智能体评测报告</h1>
+<div class="sub">生成时间 2026-12-17T13:06:20 · 本地沙箱后端 · 忠实复刻 terminal-bench 2.1 的「指令→轨迹→校验→0/1 奖励」评测语义</div>
+
+<div class="cards">
+<div class="card"><div class="card-value ">3</div><div class="card-label">任务</div></div>
+<div class="card"><div class="card-value ">4</div><div class="card-label">试次</div></div>
+<div class="card"><div class="card-value green">4</div><div class="card-label">通过</div></div>
+<div class="card"><div class="card-value red">0</div><div class="card-label">失败</div></div>
+<div class="card"><div class="card-value amber">0</div><div class="card-label">异常</div></div>
+<div class="card"><div class="card-value blue">100%</div><div class="card-label">准确率</div></div>
+<div class="card"><div class="card-value ">134662</div><div class="card-label">总 tokens</div></div>
+<div class="card"><div class="card-value ">997.13s</div><div class="card-label">总耗时</div></div>
+</div>
+
+<h2>一、总体结论</h2>
+<p>在 3 个本地复刻任务上共运行 <b>4</b> 个试次，智能体通过 <b>4</b> 个、失败 <b>0</b> 个、异常 <b>0</b> 个，试次准确率 <b>100%</b>。</p>
+
+<h2>二、分类维度评价</h2>
+<table><tr><th>类别</th><th>通过/总数</th><th>准确率</th></tr><tr><td>data-processing</td><td>3/3</td><td>100%</td></tr>
+<tr><td>software-engineering</td><td>1/1</td><td>100%</td></tr></table>
+
+<h2>三、逐任务明细</h2>
+<table><tr><th>任务</th><th>类别</th><th>难度</th><th>模型</th><th>结果</th><th>步数</th><th>耗时</th><th>tokens</th><th>校验/错误信息</th></tr><tr><td>fix-git</td><td>software-engineering</td><td>easy</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>7</td><td>27.01s</td><td>5556</td><td>lost commit recovered and merged into master</td></tr>
+<tr><td>regex-log</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>8</td><td>331.16s</td><td>36967</td><td>regex matches exactly the expected dates</td></tr>
+<tr><td>sqlite-truncate</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>23</td><td>479.13s</td><td>64453</td><td>recovered 8/8 rows</td></tr>
+<tr><td>sqlite-truncate</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>6</td><td>159.83s</td><td>27686</td><td>recovered 8/8 rows</td></tr></table>
+
+<h2>四、失败分析</h2>
+<p class="muted">无失败任务。</p>
+
+<h2>五、优化建议</h2>
+<ul class="recs"><li>所有任务全部通过，当前智能体在本地任务集上已达到评价标准。可在接入 Docker 后扩展到完整 89 任务集验证。</li></ul>
+
+<h2>六、说明</h2>
+<p class="muted">本报告基于本地沙箱后端（Git Bash）对 terminal-bench 2.1 中可本地复刻任务的忠实适配。官方 89 任务全集需 Docker 环境，社区排行榜提交目前关闭。接入 Docker 后，同一智能体与评测 harness 可直接切换到真实容器任务。</p>
+</div>
+</body>
+</html>
