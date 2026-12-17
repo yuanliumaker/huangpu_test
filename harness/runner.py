@@ -25,7 +25,7 @@ def run_task(
     task: LocalTask,
     mode: str = "llm",
     model: str | None = None,
-    max_steps: int = 60,
+    max_steps: int = 100,
     backend: str = "local",
     command_timeout: float = 300.0,
     runs_dir: Path | None = None,

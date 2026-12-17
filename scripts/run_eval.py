@@ -40,7 +40,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--tasks", nargs="*", help="task names (default: all)")
     p.add_argument("--mode", choices=["llm", "scripted"], default="llm")
     p.add_argument("--model", default=None, help="model id (default: env/default)")
-    p.add_argument("--max-steps", type=int, default=60)
+    p.add_argument("--max-steps", type=int, default=100)
     p.add_argument("--backend", default="local", choices=["local", "docker", "harbor"])
     p.add_argument("--build", action="store_true", help="(docker) build image instead of pull")
     p.add_argument("--keep-images", action="store_true", help="(docker) keep pulled images after each run")

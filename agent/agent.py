@@ -18,6 +18,27 @@ from .protocol import SYSTEM_PROMPT, initial_user_message, observation_message, 
 from .trace import now_iso
 
 MAX_OBSERVATION_CHARS = 20000
+# Bound the conversation history: reasoning models (deepseek-v4-pro) spend output
+# tokens on internal thinking before the visible text block, and a long prompt
+# makes them think so long that they exhaust the max_tokens budget and return an
+# empty text block (the "5 consecutive empty responses" failure).  Keeping only
+# the most recent turns bounds the prompt size; terminal state persists, so the
+# agent can re-inspect anything it needs.
+MAX_HISTORY_PAIRS = 20
+
+
+def _trim_history(history: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Keep the task message + the last MAX_HISTORY_PAIRS (assistant, user) pairs.
+
+    ``history`` always has the shape ``[task(user), assistant, user(obs), assistant,
+    user(obs), ...]`` — i.e. an odd length ending in a user observation.  Taking an
+    even number of trailing messages therefore starts on an assistant, so role
+    alternation is preserved after the leading task message.
+    """
+    max_msgs = 1 + 2 * MAX_HISTORY_PAIRS
+    if len(history) <= max_msgs:
+        return history
+    return [history[0]] + history[-(2 * MAX_HISTORY_PAIRS):]
 
 
 @dataclass
@@ -41,7 +62,7 @@ class ReActAgent:
         self,
         llm: LLMClient,
         terminal,
-        max_steps: int = 60,
+        max_steps: int = 100,
         command_timeout: float = 300.0,
         max_consecutive_errors: int = 5,
         on_event=None,
@@ -86,6 +107,7 @@ class ReActAgent:
             for step in range(1, self.max_steps + 1):
                 self._emit({"type": "step_start", "step": step})
 
+                history = _trim_history(history)
                 resp = self.llm.complete(SYSTEM_PROMPT, history)
                 tokens["input"] += resp.input_tokens
                 tokens["output"] += resp.output_tokens

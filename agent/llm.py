@@ -64,7 +64,7 @@ class LLMClient:
         self.max_tokens = (
             max_tokens
             if max_tokens is not None
-            else int(os.environ.get("ANTHROPIC_MAX_TOKENS", "16384"))
+            else int(os.environ.get("ANTHROPIC_MAX_TOKENS", "32768"))
         )
         self.temperature = temperature
         self.timeout = timeout
