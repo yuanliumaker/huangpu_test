@@ -1,21 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { getJSON, postJSON } from './api.js'
+import React, { useEffect, useState } from 'react'
+import { getJSON } from './api.js'
 import StatsBar from './components/StatsBar.jsx'
-import TaskCard from './components/TaskCard.jsx'
 import DockerTaskList from './components/DockerTaskList.jsx'
 import RunTimeline from './components/RunTimeline.jsx'
 
 export default function App() {
   const [status, setStatus] = useState({})
-  const [tasks, setTasks] = useState([])
   const [dockerTasks, setDockerTasks] = useState([])
   const [benchmark, setBenchmark] = useState({})
   const [runs, setRuns] = useState([])
   const [running, setRunning] = useState([])
   const [selected, setSelected] = useState(null) // result object
   const [trace, setTrace] = useState({ events: [], complete: false })
-  const [runningId, setRunningId] = useState(null)
-  const timerRef = useRef(null)
 
   async function refreshAll() {
     const [s, t, r] = await Promise.all([
@@ -24,7 +20,6 @@ export default function App() {
       getJSON('/api/runs'),
     ])
     setStatus(s)
-    setTasks(t.local)
     setDockerTasks(t.docker || [])
     setBenchmark(t.full_benchmark)
     setRuns(r.runs)
@@ -41,7 +36,7 @@ export default function App() {
   const liveKey = running.map((r) => r.run_id).join(',')
   useEffect(() => {
     const live = running[0]
-    if (!live || runningId) return
+    if (!live) return
     let stop = false
     async function tick() {
       try {
@@ -63,7 +58,7 @@ export default function App() {
       stop = true
       clearInterval(t)
     }
-  }, [liveKey, runningId])
+  }, [liveKey])
 
   async function viewRun(runId) {
     const [res, tr] = await Promise.all([
@@ -72,48 +67,6 @@ export default function App() {
     ])
     setSelected(res)
     setTrace(tr)
-  }
-
-  function latestRunFor(taskName) {
-    const taskRuns = runs.filter((r) => r.task === taskName)
-    if (!taskRuns.length) return null
-    return taskRuns.reduce((a, b) => (a.run_id > b.run_id ? a : b))
-  }
-
-  async function startRun(task, mode) {
-    if (runningId) return
-    try {
-      const { run_id } = await postJSON('/api/run', { task, mode })
-      setRunningId(run_id)
-      setSelected(null)
-      setTrace({ events: [], complete: false })
-      poll(run_id)
-    } catch (e) {
-      console.error(e)
-      alert('启动运行失败: ' + e.message)
-    }
-  }
-
-  function poll(runId) {
-    clearInterval(timerRef.current)
-    timerRef.current = setInterval(async () => {
-      try {
-        const [res, tr] = await Promise.all([
-          getJSON(`/api/run/${runId}`),
-          getJSON(`/api/run/${runId}/trace`),
-        ])
-        setSelected(res)
-        setTrace(tr)
-        if (tr.complete) {
-          clearInterval(timerRef.current)
-          setRunningId(null)
-          refreshAll().catch(console.error)
-        }
-      } catch (e) {
-        clearInterval(timerRef.current)
-        setRunningId(null)
-      }
-    }, 1200)
   }
 
   function openReport() {
@@ -145,17 +98,6 @@ export default function App() {
           </h3>
           <p className="pane-note">点击条目查看该任务最新轨迹</p>
           <DockerTaskList tasks={dockerTasks} runs={runs} running={running} onView={viewRun} />
-
-          <h3 className="pane-sub">本地复刻任务（{tasks.length}）</h3>
-          {tasks.map((t) => (
-            <TaskCard
-              key={t.name}
-              task={t}
-              latestRun={latestRunFor(t.name)}
-              onRun={startRun}
-              busy={!!runningId}
-            />
-          ))}
         </aside>
 
         <main className="detail-pane">
@@ -163,9 +105,7 @@ export default function App() {
             <h2>
               {selected
                 ? `${selected.task} · ${selected.mode === 'scripted' ? '基线' : 'LLM'}`
-                : runningId
-                  ? '运行中…'
-                  : '运行详情'}
+                : '运行详情'}
             </h2>
             {selected && <button className="btn" onClick={() => viewRun(selected.run_id)}>刷新</button>}
           </div>
