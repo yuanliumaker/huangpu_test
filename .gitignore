@@ -9,6 +9,7 @@ venv/
 # Runtime artifacts (agent traces, results, reports, sandboxes)
 runs/
 runs_full89/
+runs_retry/
 sandbox/
 *.log
 

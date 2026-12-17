@@ -77,6 +77,27 @@ def _mirrors() -> list[str]:
     return _DEFAULT_MIRRORS
 
 
+def _pull_with_retry(image: str, timeout: float, retries: int = 2) -> subprocess.CompletedProcess | None:
+    """Pull *image*, retrying transient failures; return None if it never succeeds.
+
+    Registry mirrors are intermittently slow/unreachable on this network, so a
+    single failed pull is not conclusive.  "not found" errors (the image simply
+    does not exist on that registry) are NOT retried.
+    """
+    not_found = ("not found", "manifest unknown", "404", "no such image", "does not exist")
+    for attempt in range(retries + 1):
+        if attempt:
+            time.sleep(2.0 * attempt)
+        proc = _docker("pull", image, check=False, timeout=timeout)
+        if proc.returncode == 0:
+            return proc
+        err = (proc.stderr or "").strip().lower()
+        if any(k in err for k in not_found):
+            return None
+        print(f"      pull failed ({attempt + 1}/{retries + 1}): {(proc.stderr or '').strip()[:120]}")
+    return None
+
+
 def _pull_or_build(task: DockerTask, build: bool) -> tuple[str, list[str]]:
     """Ensure the task image exists.
 
@@ -95,17 +116,17 @@ def _pull_or_build(task: DockerTask, build: bool) -> tuple[str, list[str]]:
         for m in _mirrors():
             mirrored = f"{m}/{image}"
             print(f"    pulling {mirrored} ...")
-            r = _docker("pull", mirrored, check=False, timeout=max(task.build_timeout, 1800.0))
-            if r.returncode == 0:
+            r = _pull_with_retry(mirrored, max(task.build_timeout, 1800.0))
+            if r is not None:
                 _docker("tag", mirrored, image, check=False)
                 cleanup.append(mirrored)
                 return image, cleanup
         # Direct pull as a last resort (works if the daemon has a mirror set).
         print(f"    pulling {image} ...")
-        r = _docker("pull", image, check=False, timeout=max(task.build_timeout, 1800.0))
-        if r.returncode == 0:
+        r = _pull_with_retry(image, max(task.build_timeout, 1800.0))
+        if r is not None:
             return image, cleanup
-        print(f"    pull failed, falling back to build: {r.stderr.strip()[:200]}")
+        print("    pull failed (all registries), falling back to build")
     env_dir = task.task_dir / "environment"
     dockerfile = env_dir / "Dockerfile"
     if not dockerfile.exists():
