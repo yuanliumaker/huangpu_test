@@ -37,7 +37,16 @@ class CommandResult:
         return self.exit_code == 0 and not self.timed_out
 
     def combined(self, limit: int = 30000) -> str:
-        """Human/LLM readable combined output, truncated to ``limit`` chars."""
+        """Human/LLM readable combined output, truncated to ``limit`` chars.
+
+        Truncation keeps both the head and the tail of the output instead of
+        dropping the tail: the tail usually carries the decisive result (the
+        final error line or the "done" line), while the middle is typically
+        long progress output of little value.  A reasoning LLM spends far less
+        time on a head+tail slice than on a head-only slice that cut off the
+        outcome, which is what caused multi-minute timeouts on install-heavy
+        tasks.
+        """
         parts: list[str] = []
         if self.stdout:
             parts.append(self.stdout)
@@ -45,7 +54,14 @@ class CommandResult:
             parts.append(("STDERR:\n" if self.stdout else "") + self.stderr)
         text = "\n".join(parts).rstrip()
         if len(text) > limit:
-            text = text[:limit] + f"\n...[truncated {len(text) - limit} chars]"
+            head = int(limit * 0.6)
+            tail = limit - head
+            omitted = len(text) - limit
+            text = (
+                text[:head]
+                + f"\n...[truncated {omitted} chars in the middle]...\n"
+                + text[-tail:]
+            )
         return text
 
 
