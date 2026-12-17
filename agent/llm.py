@@ -50,7 +50,7 @@ class LLMClient:
         model: str | None = None,
         max_tokens: int | None = None,
         temperature: float = 0.0,
-        timeout: float = 300.0,
+        timeout: float = 600.0,
         max_retries: int = 2,
         api_path: str = "/v1/messages",
     ):

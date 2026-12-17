@@ -41,7 +41,7 @@ class ReActAgent:
         self,
         llm: LLMClient,
         terminal,
-        max_steps: int = 40,
+        max_steps: int = 60,
         command_timeout: float = 300.0,
         max_consecutive_errors: int = 5,
         on_event=None,

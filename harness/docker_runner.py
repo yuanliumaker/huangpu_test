@@ -140,7 +140,7 @@ def run_docker_task(
     task: DockerTask,
     mode: str = "llm",
     model: str | None = None,
-    max_steps: int = 40,
+    max_steps: int = 60,
     command_timeout: float = 300.0,
     build: bool = False,
     cleanup_image: bool = True,
@@ -164,7 +164,11 @@ def run_docker_task(
         image, cleanup_tags = _pull_or_build(task, build)
 
         # Start the container, keep it alive; copy verifier + solution in.
-        _docker("run", "-d", "--name", container, image, "tail", "-f", "/dev/null")
+        # Use --network host: the Docker bridge NAT throttles outbound traffic
+        # on this host (measured ~38 KB/s vs ~300 KB/s on the host network),
+        # which stalls apt-get / git clone / uv inside the task containers and
+        # causes verifier timeouts on tasks that download toolchains.
+        _docker("run", "-d", "--network", "host", "--name", container, image, "tail", "-f", "/dev/null")
         _docker("exec", "-u", "0", container, "mkdir", "-p", "/logs/verifier", check=False)
         tests_src = str(task.task_dir / "tests").replace("\\", "/") + "/."
         _docker("cp", tests_src, f"{container}:/tests/")
