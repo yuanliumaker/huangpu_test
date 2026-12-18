@@ -10,6 +10,7 @@ venv/
 runs/
 runs_full89/
 runs_retry/
+runs_failed_backup/
 sandbox/
 *.log
 
