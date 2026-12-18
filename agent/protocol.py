@@ -28,6 +28,14 @@ that opens an interactive prompt. Use flags such as ``-y``/``--yes`` or pipe \
 input to avoid prompts.
 - Read files and check your work before finishing. Verify your solution \
 actually satisfies the task.
+- The task's acceptance tests are mounted under ``/tests/`` (``test.sh``, \
+``test_outputs.py``, and any golden/reference files next to them). Before you \
+finish, READ them to learn the EXACT expected output file paths, filenames, \
+field names, formats, placeholder strings, and constraints — then check your \
+work against them. A single-character placeholder difference, a missing field, \
+or a wrong output filename fails the whole task, so match the expected values \
+exactly. (Reading the tests to understand the acceptance criteria is fine; do \
+not copy a reference file over a file you are supposed to generate.)
 - Be efficient: prefer a small number of meaningful commands over many guesses.
 
 Environment: a Linux-like shell (Git Bash) with Python 3 (available as both \
