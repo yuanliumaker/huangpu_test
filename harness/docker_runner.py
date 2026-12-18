@@ -158,6 +158,17 @@ def _configure_mirrors(container: str) -> None:
         "done"
     )
     _docker("exec", "-u", "0", container, "bash", "-lc", apt_script, check=False, timeout=60)
+    # A verifier's `apt-get install a b` aborts the WHOLE transaction if a single
+    # package 404s from the mirror — e.g. Debian bullseye-security is EOL and
+    # Tsinghua's index still lists package versions that were rotated out, so
+    # `curl`/`libcurl4` 404 and take `sshpass` down with them.  Fix-Missing lets
+    # the rest install; Check-Valid-Until ignores the stale EOL Release file.
+    _docker(
+        "exec", "-u", "0", container, "bash", "-lc",
+        "printf 'APT::Get::Fix-Missing \"true\";\\nAcquire::Check-Valid-Until \"false\";\\n' "
+        "> /etc/apt/apt.conf.d/99-mirrors-fix",
+        check=False, timeout=30,
+    )
     # Copy the host's uv/uvx binaries into the container.  Every verifier does
     # `curl astral.sh/uv/install.sh | sh`, which then downloads the uv binary
     # from github at ~28 KB/s and blows the 900-1200s verifier timeout.  The
@@ -237,6 +248,7 @@ def run_docker_task(
             "run", "-d", "--network", "host",
             "-e", "PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple",
             "-e", "UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple",
+            "-e", "HF_ENDPOINT=https://hf-mirror.com",
             "--name", container, image, "tail", "-f", "/dev/null",
         )
         _configure_mirrors(container)
