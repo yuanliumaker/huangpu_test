@@ -30,33 +30,257 @@ code { background:#202a36; padding:2px 6px; border-radius:4px; font-size:12px; }
 <body>
 <div class="wrap">
 <h1>Terminal-Bench 智能体评测报告</h1>
-<div class="sub">生成时间 2026-12-17T15:23:18 · Docker 真实容器（terminal-bench 2.1 官方任务） · terminal-bench 2.1「指令→轨迹→校验→0/1 奖励」评测语义</div>
+<div class="sub">生成时间 2026-12-18T12:20:04 · Docker 真实容器（terminal-bench 2.1 官方任务） · terminal-bench 2.1「指令→轨迹→校验→0/1 奖励」评测语义</div>
 
 <div class="cards">
-<div class="card"><div class="card-value ">1</div><div class="card-label">任务</div></div>
-<div class="card"><div class="card-value ">1</div><div class="card-label">试次</div></div>
-<div class="card"><div class="card-value green">0</div><div class="card-label">通过</div></div>
-<div class="card"><div class="card-value red">0</div><div class="card-label">失败</div></div>
-<div class="card"><div class="card-value amber">1</div><div class="card-label">异常</div></div>
-<div class="card"><div class="card-value blue">0%</div><div class="card-label">准确率</div></div>
-<div class="card"><div class="card-value ">160664</div><div class="card-label">总 tokens</div></div>
-<div class="card"><div class="card-value ">3398.13s</div><div class="card-label">总耗时</div></div>
+<div class="card"><div class="card-value ">79</div><div class="card-label">任务</div></div>
+<div class="card"><div class="card-value ">79</div><div class="card-label">试次</div></div>
+<div class="card"><div class="card-value green">71</div><div class="card-label">通过</div></div>
+<div class="card"><div class="card-value red">3</div><div class="card-label">失败</div></div>
+<div class="card"><div class="card-value amber">5</div><div class="card-label">异常</div></div>
+<div class="card"><div class="card-value blue">90%</div><div class="card-label">准确率</div></div>
+<div class="card"><div class="card-value ">27156972</div><div class="card-label">总 tokens</div></div>
+<div class="card"><div class="card-value ">55590.57s</div><div class="card-label">总耗时</div></div>
 </div>
 
 <h2>一、总体结论</h2>
-<p>在 <b>1</b> 个任务上共运行 <b>1</b> 个试次，智能体通过 <b>0</b> 个、失败 <b>0</b> 个、异常 <b>1</b> 个，试次准确率 <b>0%</b>。</p>
+<p>在 <b>79</b> 个任务上共运行 <b>79</b> 个试次，智能体通过 <b>71</b> 个、失败 <b>3</b> 个、异常 <b>5</b> 个，试次准确率 <b>90%</b>。</p>
 
 <h2>二、分类维度评价</h2>
-<table><tr><th>类别</th><th>通过/总数</th><th>准确率</th></tr><tr><td>scientific-computing</td><td>0/1</td><td>0%</td></tr></table>
+<table><tr><th>类别</th><th>通过/总数</th><th>准确率</th></tr><tr><td>data-processing</td><td>4/4</td><td>100%</td></tr>
+<tr><td>data-querying</td><td>1/1</td><td>100%</td></tr>
+<tr><td>data-science</td><td>3/5</td><td>60%</td></tr>
+<tr><td>debugging</td><td>5/5</td><td>100%</td></tr>
+<tr><td>file-operations</td><td>3/5</td><td>60%</td></tr>
+<tr><td>games</td><td>1/1</td><td>100%</td></tr>
+<tr><td>machine-learning</td><td>2/2</td><td>100%</td></tr>
+<tr><td>mathematics</td><td>3/4</td><td>75%</td></tr>
+<tr><td>model-training</td><td>2/2</td><td>100%</td></tr>
+<tr><td>optimization</td><td>1/1</td><td>100%</td></tr>
+<tr><td>personal-assistant</td><td>1/1</td><td>100%</td></tr>
+<tr><td>scientific-computing</td><td>6/6</td><td>100%</td></tr>
+<tr><td>security</td><td>8/8</td><td>100%</td></tr>
+<tr><td>software-engineering</td><td>22/24</td><td>92%</td></tr>
+<tr><td>system-administration</td><td>8/9</td><td>89%</td></tr>
+<tr><td>video-processing</td><td>1/1</td><td>100%</td></tr></table>
 
 <h2>三、逐任务明细</h2>
-<table><tr><th>任务</th><th>类别</th><th>难度</th><th>模型</th><th>结果</th><th>步数</th><th>耗时</th><th>tokens</th><th>校验/错误信息</th></tr><tr><td>adaptive-rejection-sampler</td><td>scientific-computing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-error">异常</td><td>5</td><td>3398.13s</td><td>160664</td><td>verifier failed (reward=0):  Downloading numpy |  Downloading scipy | Installed 8 packages in 22ms</td></tr></table>
+<table><tr><th>任务</th><th>类别</th><th>难度</th><th>模型</th><th>结果</th><th>步数</th><th>耗时</th><th>tokens</th><th>校验/错误信息</th></tr><tr><td>adaptive-rejection-sampler</td><td>scientific-computing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>60</td><td>3575.1s</td><td>284386</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>break-filter-js-from-html</td><td>security</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>16</td><td>692.76s</td><td>45569</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>build-cython-ext</td><td>debugging</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>30</td><td>345.45s</td><td>61535</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>build-pmars</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>16</td><td>202.57s</td><td>34997</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>build-pov-ray</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>29</td><td>1076.17s</td><td>52779</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>cancel-async-tasks</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>9</td><td>311.57s</td><td>26161</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>chess-best-move</td><td>games</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>31</td><td>1065.46s</td><td>141538</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>circuit-fibsqrt</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>65</td><td>2023.04s</td><td>1021236</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>cobol-modernization</td><td>software-engineering</td><td>easy</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>46</td><td>1838.41s</td><td>205554</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>code-from-image</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>12</td><td>157.45s</td><td>17056</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>compile-compcert</td><td>system-administration</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>23</td><td>409.85s</td><td>35841</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>configure-git-webserver</td><td>system-administration</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>10</td><td>396.91s</td><td>22671</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>constraints-scheduling</td><td>personal-assistant</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>2</td><td>147.89s</td><td>18507</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>count-dataset-tokens</td><td>model-training</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>18</td><td>518.63s</td><td>21551</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>crack-7z-hash</td><td>security</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>15</td><td>79.25s</td><td>14537</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>custom-memory-heap-crash</td><td>debugging</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>34</td><td>555.43s</td><td>104586</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>db-wal-recovery</td><td>file-operations</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>5</td><td>53.2s</td><td>8159</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>distribution-search</td><td>machine-learning</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>5</td><td>330.99s</td><td>37567</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>dna-insert</td><td>scientific-computing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>15</td><td>302.85s</td><td>34320</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>extract-elf</td><td>file-operations</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>26</td><td>856.47s</td><td>94137</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>extract-moves-from-video</td><td>file-operations</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-error">异常</td><td>100</td><td>2496.9s</td><td>4088520</td><td>verifier failed (reward=0): Downloading pygments (1.2MiB) |  Downloaded pygments | Installed 6 packages in 6ms</td></tr>
+<tr><td>feal-differential-cryptanalysis</td><td>mathematics</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>15</td><td>607.15s</td><td>65623</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>feal-linear-cryptanalysis</td><td>mathematics</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>26</td><td>1460.18s</td><td>161712</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>filter-js-from-html</td><td>security</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>78</td><td>2476.75s</td><td>1659361</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>financial-document-processor</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>15</td><td>314.03s</td><td>37234</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>fix-code-vulnerability</td><td>security</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>17</td><td>95.0s</td><td>29156</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>fix-git</td><td>software-engineering</td><td>easy</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>10</td><td>72.88s</td><td>13180</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>fix-ocaml-gc</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>27</td><td>423.06s</td><td>77419</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>gcode-to-text</td><td>file-operations</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-error">异常</td><td>100</td><td>3559.98s</td><td>2593336</td><td>verifier failed (reward=0): Downloading pygments (1.2MiB) |  Downloaded pygments | Installed 6 packages in 8ms</td></tr>
+<tr><td>git-leak-recovery</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>6</td><td>66.5s</td><td>11540</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>git-multibranch</td><td>system-administration</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>41</td><td>929.42s</td><td>106160</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>headless-terminal</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>20</td><td>322.75s</td><td>73109</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>install-windows-3.11</td><td>system-administration</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-error">异常</td><td>100</td><td>2680.34s</td><td>3727650</td><td>verifier failed (reward=0):  Downloaded numpy |  Downloaded opencv-python | Installed 10 packages in 14ms</td></tr>
+<tr><td>kv-store-grpc</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>9</td><td>55.97s</td><td>9572</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>large-scale-text-editing</td><td>file-operations</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>6</td><td>137.57s</td><td>17031</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>largest-eigenval</td><td>mathematics</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-failed">失败</td><td>31</td><td>443.43s</td><td>73805</td><td>verifier failed (reward=0):  | [notice] A new release of pip is available: 25.2 -&gt; 26.3.1 | [notice] To update, run: pip</td></tr>
+<tr><td>llm-inference-batching-scheduler</td><td>machine-learning</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>20</td><td>977.46s</td><td>130557</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>log-summary-date-ranges</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>5</td><td>23.26s</td><td>8171</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>mailman</td><td>system-administration</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>39</td><td>652.11s</td><td>131536</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>make-doom-for-mips</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>30</td><td>319.02s</td><td>111210</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>make-mips-interpreter</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-error">异常</td><td>100</td><td>1065.25s</td><td>2801963</td><td>verifier failed (reward=0):  Downloaded pillow |  Downloaded numpy | Installed 8 packages in 12ms</td></tr>
+<tr><td>mcmc-sampling-stan</td><td>data-science</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>31</td><td>972.73s</td><td>69403</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>merge-diff-arc-agi-task</td><td>debugging</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>17</td><td>174.19s</td><td>39712</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>model-extraction-relu-logits</td><td>mathematics</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>8</td><td>266.77s</td><td>28799</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>modernize-scientific-stack</td><td>scientific-computing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>7</td><td>43.79s</td><td>9712</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>multi-source-data-merger</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>4</td><td>77.99s</td><td>15019</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>nginx-request-logging</td><td>system-administration</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>8</td><td>81.48s</td><td>17554</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>openssl-selfsigned-cert</td><td>security</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>7</td><td>60.19s</td><td>10817</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>overfull-hbox</td><td>debugging</td><td>easy</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>15</td><td>189.14s</td><td>37202</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>password-recovery</td><td>security</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>22</td><td>238.53s</td><td>50238</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>path-tracing</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>35</td><td>796.03s</td><td>176703</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>path-tracing-reverse</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-error">异常</td><td>100</td><td>1920.52s</td><td>5161410</td><td>verifier failed (reward=0):  Downloaded pillow |  Downloaded numpy | Installed 8 packages in 14ms</td></tr>
+<tr><td>polyglot-c-py</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>28</td><td>848.06s</td><td>100196</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>polyglot-rust-c</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>4</td><td>131.29s</td><td>15944</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>portfolio-optimization</td><td>optimization</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>4</td><td>96.13s</td><td>13367</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>protein-assembly</td><td>scientific-computing</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>18</td><td>657.12s</td><td>92544</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>prove-plus-comm</td><td>software-engineering</td><td>easy</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>3</td><td>40.66s</td><td>5817</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>pypi-server</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>7</td><td>49.28s</td><td>9382</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>pytorch-model-cli</td><td>model-training</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>17</td><td>322.68s</td><td>40600</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>qemu-alpine-ssh</td><td>system-administration</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>26</td><td>798.09s</td><td>282892</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>qemu-startup</td><td>system-administration</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>29</td><td>425.04s</td><td>89575</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>query-optimize</td><td>data-science</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>6</td><td>219.68s</td><td>14126</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>raman-fitting</td><td>scientific-computing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>26</td><td>698.6s</td><td>193669</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>regex-chess</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>23</td><td>2094.41s</td><td>259777</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>regex-log</td><td>data-processing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>9</td><td>440.12s</td><td>66949</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>reshard-c4-data</td><td>data-science</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-failed">失败</td><td>12</td><td>1194.44s</td><td>61854</td><td>verifier failed (reward=0):  Downloaded numpy |  Downloaded pyarrow | Installed 41 packages in 20ms</td></tr>
+<tr><td>rstan-to-pystan</td><td>data-science</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>23</td><td>507.75s</td><td>59961</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>sam-cell-seg</td><td>data-science</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-failed">失败</td><td>41</td><td>1090.91s</td><td>202165</td><td>verifier failed (reward=0):  Downloaded opencv-python |  Downloaded torch | Installed 38 packages in 126ms</td></tr>
+<tr><td>sanitize-git-repo</td><td>security</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>14</td><td>138.7s</td><td>48104</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>schemelike-metacircular-eval</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>35</td><td>773.68s</td><td>588023</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>sparql-university</td><td>data-querying</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>10</td><td>246.07s</td><td>43939</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>sqlite-db-truncate</td><td>debugging</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>8</td><td>144.93s</td><td>37049</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>sqlite-with-gcov</td><td>system-administration</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>16</td><td>110.14s</td><td>33105</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>torch-tensor-parallelism</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>13</td><td>320.91s</td><td>41345</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>tune-mjcf</td><td>scientific-computing</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>16</td><td>1062.98s</td><td>59471</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>video-processing</td><td>video-processing</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>26</td><td>848.04s</td><td>593734</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>vulnerable-secret</td><td>security</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>10</td><td>37.54s</td><td>12942</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>winning-avg-corewars</td><td>software-engineering</td><td>medium</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>51</td><td>1770.65s</td><td>158411</td><td>verifier passed (reward=1)</td></tr>
+<tr><td>write-compressor</td><td>software-engineering</td><td>hard</td><td>deepseek-v4-pro</td><td class="s-passed">通过</td><td>27</td><td>1582.85s</td><td>204930</td><td>verifier passed (reward=1)</td></tr></table>
 
 <h2>四、失败分析</h2>
-<div class='fail'><h4>adaptive-rejection-sampler · 步数/超时预算不足</h4><p>verifier failed (reward=0):  Downloading numpy |  Downloading scipy | Installed 8 packages in 22ms ReadTimeout: timed out</p><ul class='traj'><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li><li><b>thought</b> (unparseable response) empty response</li></ul></div>
+<div class='fail'><h4>largest-eigenval · 校验失败（未达目标）</h4><p>verifier failed (reward=0):  | [notice] A new release of pip is available: 25.2 -&gt; 26.3.1 | [notice] To update, run: pip install --upgrade pip </p><ul class='traj'><li><b>observation</b> exit=0 all extended tests passed
+</li><li><b>thought</b> Verify the internal LAPACK ufunc does not mutate the caller&#x27;s input, especially for random non-symmetric matrices.</li><li><b>action</b> cd /app &amp;&amp; python - &lt;&lt;&#x27;PY&#x27;
+import numpy as np, numpy.linalg._umath_linalg as ul
+for n in [2,4,6,8,10]:
+    for _ in range(100):
+        A=np.random.normal(size=(n,n))
+        orig=A.copy()
+        w=np.empty(n,dtype=np.c</li><li><b>observation</b> exit=0 no mutation detected
+</li><li><b>thought</b> The implementation uses numpy&#x27;s private LAPACK ufunc with cached preallocated output arrays, reaching ~1.5-2.8x median speedup while passing all eigenpair checks.</li><li><b>action</b> Implemented find_dominant_eigenvalue_and_eigenvector in /app/eigen.py using numpy.linalg._umath_linalg.eig directly with cached preallocated complex output arrays, avoiding allocation overhead in np.linalg.eig. For n=1 i</li></ul></div>
+<div class='fail'><h4>sam-cell-seg · 校验失败（未达目标）</h4><p>verifier failed (reward=0):  Downloaded opencv-python |  Downloaded torch | Installed 38 packages in 126ms </p><ul class='traj'><li><b>observation</b> exit=0 -rw-r--r-- 1 root root 9400 Dec 17 21:09 /app/convert_masks.py
+274 /app/convert_masks.py
+final check OK
+</li><li><b>thought</b> Run a separate confirmation that the script now persists across command boundaries.</li><li><b>action</b> ls -l /app/convert_masks.py; tail -20 /app/convert_masks.py</li><li><b>observation</b> exit=0 -rw-r--r-- 1 root root 9400 Dec 17 21:09 /app/convert_masks.py
+            xs_poly, ys_poly = polygon_contours(orig_mask)
+        if xs_poly is None:
+            xs_poly = np.array([x0, x1, x1, x0, x0</li><li><b>thought</b> The required script has been written, compiled successfully, and persists at /app/convert_masks.py.</li><li><b>action</b> Created /app/convert_masks.py. The script accepts --weights_path, --output_path, --rgb_path, and --csv_path; loads MobileSAM (vit_t) on CPU; reads the RGB image; parses each CSV row&#x27;s bbox and original coords; runs Mobil</li></ul></div>
+<div class='fail'><h4>extract-moves-from-video · 步数/超时预算不足</h4><p>verifier failed (reward=0): Downloading pygments (1.2MiB) |  Downloaded pygments | Installed 6 packages in 6ms agent reached max_steps (100) without finishing</p><ul class='traj'><li><b>thought</b> Let&#x27;s inspect full OCR context for frames 120-190 to capture command sequences precisely.</li><li><b>action</b> cd /app &amp;&amp; awk &#x27;BEGIN{RS=&quot;===== &quot;} /^f_01[2-9][0-9] / || /^f_018[0-9] / || /^f_0190 / {print &quot;=====&quot; $0}&#x27; /tmp/all_ocr.txt | sed -n &#x27;1,1400p&#x27;</li><li><b>observation</b> exit=0 =====f_0120 =====
+Slide Room
+Dropped.
+
+Moves: 164
+
+on
+
+Mirror Room
+
+You are in a large square room with tall ceilings. On the south wall is an
+enormous mirror which fills the entire wall. There are ex</li><li><b>thought</b> Let&#x27;s extract likely typed prompt lines from all_ocr and active_prompts to construct the full move list.</li><li><b>action</b> cd /app &amp;&amp; grep -nE &#x27;^\s*[&gt;Dd][&gt;]? ?&#x27; /tmp/all_ocr.txt | sed -n &#x27;1,500p&#x27; &gt; /tmp/typed_lines.txt; cat /tmp/typed_lines.txt | sed -n &#x27;1,500p&#x27;</li><li><b>observation</b> exit=0 14:door.
+18:&gt;
+32:door.
+36:&gt;
+50:door.
+54:&gt;
+68:door.
+72:&gt;
+86:door.
+90:&gt;
+104:door.
+108:&gt;
+122:door.
+126:&gt;
+140:door.
+144:&gt;n.
+158:door.
+162:&gt;n.
+176:door.
+180:&gt;n
+194:door.
+198:&gt;n
+212:door.
+231:&gt;u
+235:&gt;n
+242:</li></ul></div>
+<div class='fail'><h4>install-windows-3.11 · 步数/超时预算不足</h4><p>verifier failed (reward=0):  Downloaded numpy |  Downloaded opencv-python | Installed 10 packages in 14ms agent reached max_steps (100) without finishing</p><ul class='traj'><li><b>thought</b> Let&#x27;s inspect the existing nginx/web interface and confirm what is being served on port 80, plus check the QEMU display more closely.</li><li><b>action</b> echo &#x27;--- nginx config files ---&#x27;; find /etc/nginx -maxdepth 3 -type f 2&gt;/dev/null | sort; echo &#x27;--- nginx enabled/conf ---&#x27;; for f in /etc/nginx/nginx.conf /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*; do echo &quot;### $f</li><li><b>observation</b> exit=0 --- nginx config files ---
+/etc/nginx/fastcgi.conf
+/etc/nginx/fastcgi_params
+/etc/nginx/koi-utf
+/etc/nginx/koi-win
+/etc/nginx/mime.types
+/etc/nginx/nginx.conf
+/etc/nginx/proxy_params
+/etc/nginx/scgi_p</li><li><b>thought</b> QEMU 5.2 is running with the required VNC and monitor socket. I need to verify the guest is actually at the Windows desktop and check the nginx/noVNC web interface on port 80.</li><li><b>action</b> echo &#x27;--- HTTP port 80 via wget ---&#x27;; wget -q -S -O /tmp/http80.html http://127.0.0.1/ 2&gt;&amp;1 | sed -n &#x27;1,30p&#x27;; echo &#x27;--- body title ---&#x27;; grep -i -o &#x27;&lt;title&gt;[^&lt;]*&lt;/title&gt;&#x27; /tmp/http80.html 2&gt;/dev/null | head; head -20 /tm</li><li><b>observation</b> exit=0 --- HTTP port 80 via wget ---
+  HTTP/1.1 200 OK
+  Server: nginx/1.24.0 (Ubuntu)
+  Date: Thu, 17 Dec 2026 23:08:06 GMT
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 516
+  Connection: keep-</li></ul></div>
+<div class='fail'><h4>path-tracing-reverse · 步数/超时预算不足</h4><p>verifier failed (reward=0):  Downloaded pillow |  Downloaded numpy | Installed 8 packages in 14ms agent reached max_steps (100) without finishing</p><ul class='traj'><li><b>thought</b> Inspect custom functions vector and ray thoroughly.</li><li><b>action</b> objdump -d -M intel /app/mystery --start-address=0x401fd0 --stop-address=0x4021a0</li><li><b>observation</b> exit=0 
+/app/mystery:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000401fd0 &lt;vector_create&gt;:
+  401fd0:	f3 0f 1e fa          	endbr64
+  401fd4:	0f 14 c1             	unpcklps xmm0,xmm</li><li><b>thought</b> Run the mystery binary to see its stdout/stderr and hash output image.</li><li><b>action</b> cd /app &amp;&amp; ./mystery &gt; /tmp/mystery.out 2&gt; /tmp/mystery.err; echo EXIT:$?; echo STDERR:; cat /tmp/mystery.err; echo STDOUT_HEAD:; head -3 /tmp/mystery.out; wc -c /tmp/mystery.out; md5sum /tmp/mystery.out</li><li><b>observation</b> exit=0 EXIT:0
+STDERR:
+Creating high-resolution image: 800x600
+This will be downsampled with ffmpeg after rendering
+Rendering high-resolution image...
+
+Progress: 0.0%
+Progress: 0.2%
+Progress: 0.3%
+Progress: 0</li></ul></div>
+<div class='fail'><h4>make-mips-interpreter · 步数/超时预算不足</h4><p>verifier failed (reward=0):  Downloaded pillow |  Downloaded numpy | Installed 8 packages in 12ms agent reached max_steps (100) without finishing</p><ul class='traj'><li><b>thought</b> Inspect working directory contents and package availability, then inspect all actual syscall wrappers in my_stdlib.c.</li><li><b>action</b> pwd; echo &#x27;--- files ---&#x27;; ls -la; echo &#x27;--- my_stdlib syscall sites ---&#x27;; grep -n &#x27;SYS_\|real_syscall6\|syscall6\|sys_open\|sys_read\|sys_write\|sys_close\|sys_lseek\|sys_fsync\|sys_rename\|sys_mkdir\|sys_unlink\|#if\|#</li><li><b>observation</b> exit=0 /app
+--- files ---
+total 5620
+drwxr-xr-x 1 root root    4096 Sep 13  2025 .
+drwxr-xr-x 1 root root    4096 Dec 18 00:05 ..
+-rw-r--r-- 1 root root 4196020 Sep 13  2025 doom.wad
+drwxr-xr-x 1 root root  </li><li><b>thought</b> Test Unicorn MIPS API: create instance, inspect methods, map memory, run a trivial syscall/loop to see hooking behavior and register access.</li><li><b>action</b> cd /tmp/unicorn-js; node - &lt;&lt;&#x27;JS&#x27;
+async function main(){
+ const MUnicorn = require(&#x27;./dist/unicorn_mips.js&#x27;);
+ const uc = await MUnicorn();
+ console.log(&#x27;MIPS mode consts&#x27;, uc.MODE_MIPS32, uc.MODE_LITTLE_ENDIAN, uc.ARCH_</li><li><b>observation</b> exit=0 MIPS mode consts 4 0 3
+own u keys [
+  &#x27;arch&#x27;,            &#x27;mode&#x27;,             &#x27;handle_ptr&#x27;,
+  &#x27;reg_write&#x27;,       &#x27;reg_read&#x27;,         &#x27;mem_write&#x27;,
+  &#x27;mem_read&#x27;,        &#x27;mem_map&#x27;,          &#x27;mem_protect&#x27;,</li></ul></div>
+<div class='fail'><h4>gcode-to-text · 步数/超时预算不足</h4><p>verifier failed (reward=0): Downloading pygments (1.2MiB) |  Downloaded pygments | Installed 6 packages in 8ms agent reached max_steps (100) without finishing</p><ul class='traj'><li><b>action</b> cat &gt; /tmp/render_pca.py &lt;&lt;&#x27;PY&#x27;
+import math
+lines=open(&#x27;text.gcode&#x27;).read().splitlines()
+active=None; cur={&#x27;X&#x27;:0.0,&#x27;Y&#x27;:0.0,&#x27;Z&#x27;:0.0,&#x27;E&#x27;:0.0,&#x27;hasXYZ&#x27;:False}
+segments=[]
+for l in lines:
+    s=l.strip()
+    if s.startswith(&#x27;</li><li><b>observation</b> exit=0 vals [2965.264147990677, 8.386513131360175, 3.909513133033329]
+vec [0.867, 0.355, 0.35]
+vec [0.397, -0.916, -0.054]
+vec [-0.301, -0.186, 0.935]
+orth 3.469446951953614e-17 -1.3877787807814457e-17 3.469</li><li><b>thought</b> (unparseable response) 
+
+&lt;tool_calls&gt;
+&lt;thought&gt;Inspect the PCA renders and YZ/XZ projections; the text might be visible from one side as extruded 3D letters.&lt;/thought&gt;
+&lt;action&gt;run&lt;/action&gt;
+&lt;command&gt;echo &#x27;--- v12a&#x27;; cat /</li><li><b>thought</b> Inspect the generated projection files to read the visible text.</li><li><b>action</b> echo &#x27;--- v12a&#x27;; cat /tmp/v12a.txt; echo; echo &#x27;--- yz&#x27;; cat /tmp/yz.txt; echo; echo &#x27;--- xz&#x27;; cat /tmp/xz.txt</li><li><b>observation</b> exit=0 --- v12a
+
+               ####### ###########                                                                                                                          ###########
+               #######</li></ul></div>
+<div class='fail'><h4>reshard-c4-data · 校验失败（未达目标）</h4><p>verifier failed (reward=0):  Downloaded numpy |  Downloaded pyarrow | Installed 41 packages in 20ms </p><ul class='traj'><li><b>observation</b> exit=0 Compressed 9898 files into 53 chunks in /tmp/out_c4
+violations [] count 0
+walk dirs/files 32
+Decompressed 53 chunks into /tmp/out_c4
+file set match True 9898
+bad hashes 0 []
+</li><li><b>thought</b> The c4_sample end-to-end test passed constraints and exact hashes. Run uv sync to ensure lockfile is current, then finalize.</li><li><b>action</b> cd /app &amp;&amp; uv sync &amp;&amp; ls -la /app &amp;&amp; python -m py_compile /app/compress.py /app/decompress.py &amp;&amp; echo &#x27;All checks passed&#x27;</li><li><b>observation</b> exit=0 total 568
+drwxr-xr-x 1 root root   4096 Dec 18 02:55 .
+drwxr-xr-x 1 root root   4096 Dec 18 02:36 ..
+drwxr-xr-x 4 root root   4096 Dec 18 02:55 .venv
+drwxr-xr-x 2 root root   4096 Dec 18 02:55 __pycac</li><li><b>thought</b> Created compress.py and decompress.py in /app with a no-dependency pyproject.toml; verified uv sync works and full c4_sample round-trip satisfies all constraints exactly.</li><li><b>action</b> Created /app/compress.py (reshards input into &lt;=15MB tar chunks with max 30 entries per output directory plus manifest.json) and /app/decompress.py (restores original structure in-place from manifest chunks, then removes</li></ul></div>
 
 <h2>五、优化建议</h2>
-<ul class="recs"><li>当前准确率 0%（0/1），优先修复失败任务。</li><li>检测到 19 次不可解析的模型响应——考虑收紧输出协议提示词或增强 JSON 解析容错。</li></ul>
+<ul class="recs"><li>当前准确率 90%（71/79），优先修复失败任务。</li><li>5 个运行智能体本身出错——检查 LLM 响应解析、命令转义与输出截断。</li><li>3 个运行命令执行成功但校验未达标——强化智能体“完成后自检”的提示词。</li><li>检测到 83 次不可解析的模型响应——考虑收紧输出协议提示词或增强 JSON 解析容错。</li></ul>
 
 <h2>六、说明</h2>
 <p class="muted">本报告基于 Docker 真实容器（terminal-bench 2.1 官方任务） 的评测结果。每个任务独立运行：指令 → 智能体轨迹 → 官方校验脚本 → 0/1 奖励。Docker 任务经 registry 镜像源拉取镜像（Docker Hub 直连不可用时可配置镜像加速）。</p>
